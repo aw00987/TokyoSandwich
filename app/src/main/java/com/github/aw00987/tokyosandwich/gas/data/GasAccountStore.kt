@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 /**
- * The user's Tokyo Gas account as saved on the device: the login ID and password for the app's automatic login, the
- * session cookies of the last login. The contract choice and the synced data are in the settings.
+ * The user's Tokyo Gas account as saved on the device: the login ID and password for the app's automatic login, and the
+ * session cookies of the last login. The contract choice is in the settings (`SettingsStore`), the synced data in the
+ * `SyncStore` and, as bills, in the ledger.
  */
 @Serializable
 data class GasAccount(

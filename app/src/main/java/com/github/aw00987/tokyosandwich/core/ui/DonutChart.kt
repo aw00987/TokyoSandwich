@@ -99,7 +99,8 @@ fun DonutChart(
     val click by rememberUpdatedState(onSliceClick)
     val longClick by rememberUpdatedState(onSliceLongClick)
 
-    // The slice that is, or was last, held, and how far its pressed look has come.
+    // The slice that is, or was last, held, and how far its pressed look has come (0 to 1). The index stays after the
+    // finger lifts, so the look can fade out.
     var pressed by remember(slices) { mutableIntStateOf(-1) }
     val press = remember(slices) { Animatable(0f) }
 
@@ -108,6 +109,7 @@ fun DonutChart(
             Modifier
                 .fillMaxSize()
                 .pointerInput(sweeps) {
+                    // The same ring as drawn below.
                     val outer = size.width / 2f - PRESS_GROWTH.toPx() / 2
                     val inner = outer - RING_THICKNESS.toPx()
                     fun sliceAt(position: Offset): Int? {

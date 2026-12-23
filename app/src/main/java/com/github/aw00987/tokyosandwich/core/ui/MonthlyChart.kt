@@ -189,6 +189,8 @@ fun <T> MonthlyChartCard(
     val index = targetIndex.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
     val target = pages.getOrNull(index)?.let { ChartContent(index, it, metric) }
 
+    // [target] is what was asked for, [shown] what is drawn: it changes only while the content is faded out. A new
+    // target during the animation restarts the effect, which goes on from the current alpha.
     var shown by remember { mutableStateOf(target) }
     val contentAlpha = remember { Animatable(0f) }
     val slide = remember { Animatable(0f) }
@@ -410,6 +412,8 @@ private fun <T> CanvasChart(
         )
     }
 
+    // A function, so it is worked out when drawing or touching, with the animated left edge of that moment; null until
+    // the chart has a size.
     val geometry: () -> ChartGeometry? = {
         if (canvasSize == IntSize.Zero) {
             null
@@ -448,6 +452,8 @@ private fun <T> CanvasChart(
                     return if (hit) i else null
                 }
 
+                // A press is told apart by what it does first: hold still (long press: preview the months under the
+                // finger), lift (tap: open the month) or move sideways (swipe: another year).
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val outcome = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {

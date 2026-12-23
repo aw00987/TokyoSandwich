@@ -246,6 +246,8 @@ private fun VerticalScrollbar(state: LazyListState, modifier: Modifier = Modifie
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     var dragging by remember { mutableStateOf(false) }
 
+    // The list knows only the rows on screen, so the length of the whole is estimated from their average height, here
+    // and where the thumb is drawn.
     fun scrollTo(y: Float, trackHeight: Float) {
         val info = state.layoutInfo
         val visible = info.visibleItemsInfo

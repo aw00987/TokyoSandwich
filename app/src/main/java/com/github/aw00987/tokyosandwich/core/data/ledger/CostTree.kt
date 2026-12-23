@@ -137,8 +137,8 @@ fun List<CostItem>.hasNameClash(names: BuiltInNames): Boolean =
 
 /**
  * The items with [id] moved below [parentId], just before its sibling [beforeId] (null, or not a sibling: after the
- * last one; the item itself: where it is). The items of one level are listed in the order of [CostTree.items], so this is the one way the order
- * changes; it does not check the rules ([canMove], [nameClash]).
+ * last one; the item itself: where it is). The items of one level are listed in the order of [CostTree.items], so this
+ * is the one way the order changes; it does not check the rules ([canMove], [nameClash]).
  */
 fun List<CostItem>.placed(id: Long, parentId: Long, beforeId: Long? = null): List<CostItem> {
     val item = firstOrNull { it.id == id } ?: return this

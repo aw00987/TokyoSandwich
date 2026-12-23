@@ -32,6 +32,10 @@ sealed interface HomeDrop {
  * up or down; the cards it passes make room, and letting go puts it there. Carried onto the bar that covers the top
  * bar meanwhile, it is removed. The order itself changes only when the card is let go, so the gesture is never lost to
  * a recomposition; until then the rows are only drawn displaced.
+ *
+ * So the layout stands still during a drag, and the rows' places are measured once, when it starts ([tops],
+ * [heights]). The dragged row is drawn [offset] from its place, and each other row [shiftOf] from its own. After the
+ * drop the rows are laid out in the new order, and the dragged one slides the rest of the way ([leftover]).
  */
 @Stable
 class HomeReorderState {
@@ -67,7 +71,8 @@ class HomeReorderState {
     internal val rows = mutableMapOf<String, LayoutCoordinates>()
     internal val handles = mutableMapOf<String, LayoutCoordinates>()
 
-    // The rows' places when the drag began; they do not change during it.
+    // The rows' places in the list when the drag began (scrolling does not change them), the dragged row's position
+    // among them, and where the finger and the scrolling were.
     private var tops = emptyList<Float>()
     private var heights = emptyList<Float>()
     private var from = -1
@@ -118,6 +123,7 @@ class HomeReorderState {
     fun shiftOf(key: String): Float {
         if (!dragging || overRemove) return 0f
         val index = keys.indexOf(key)
+        // Every row between the old and the new place moves by the dragged row's height, towards the old one.
         val room = heights[from] + spacing
         return when {
             index < 0 || index == from -> 0f
@@ -132,6 +138,7 @@ class HomeReorderState {
      * changed.
      */
     private fun leftover(): Float {
+        // How far the new place is from the old one: past the heights of the rows in between.
         val moved = when {
             target > from -> (from + 1..target).sumOf { (heights[it] + spacing).toDouble() }
             target < from -> -(target until from).sumOf { (heights[it] + spacing).toDouble() }
@@ -168,6 +175,7 @@ fun Modifier.homeDragHandle(
     onDragStart: () -> Unit,
     onDrop: (drop: HomeDrop, leftover: Float) -> Unit,
 ): Modifier = composed {
+    // The gesture outlives recompositions (its keys do not change), so it calls the latest callbacks through these.
     val currentOnDrop by rememberUpdatedState(onDrop)
     val currentOnDragStart by rememberUpdatedState(onDragStart)
     DisposableEffect(state, key) {

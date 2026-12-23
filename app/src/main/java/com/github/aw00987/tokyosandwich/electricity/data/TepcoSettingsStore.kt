@@ -7,9 +7,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 /**
- * The TEPCO settings saved on the device. No password is saved: the user logs in on TEPCO's page whenever the saved
- * token has expired. The contract choice, the client ID (sent as `x-kcx-tracking-id`/`X-API-Request-Id`) and the
- * synced data are in the settings.
+ * The user's TEPCO login as saved on the device. No password is saved: the user logs in on TEPCO's page whenever the
+ * saved token has expired. The contract choice is in the settings (`SettingsStore`); the client ID (sent as
+ * `x-kcx-tracking-id`/`X-API-Request-Id`) and the synced data are in the `SyncStore`, and the monthly records are bills
+ * in the ledger.
  */
 @Serializable
 data class TepcoSettings(

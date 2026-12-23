@@ -55,8 +55,8 @@ enum class SettingsPage { Root, TokyoWater, Tepco, TepcoLogin, TokyoGas }
 /**
  * First level of the Settings tab: one row per utility provider ([providers], each a
  * [com.github.aw00987.tokyosandwich.core.ui.ProviderSettingsItem]: its account, when its data was fetched and its
- * refresh button), then "语言" (the app's language, see
- * [AppLanguage]), then "外观" (system, light or dark, see [AppTheme]), then "数据": export the user's data to a file, or import one (after a confirmation, since it replaces
+ * refresh button), then "语言" (the app's language, see [AppLanguage]), then "外观" (system, light or dark, see
+ * [AppTheme]), then "数据": export the user's data to a file, or import one (after a confirmation, since it replaces
  * everything).
  */
 @OptIn(ExperimentalMaterial3Api::class)

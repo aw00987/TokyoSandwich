@@ -17,8 +17,9 @@ private val Context.sessionDataStore by preferencesDataStore(name = "session")
 data class Credentials(val loginId: String, val password: String)
 
 /**
- * Persists the Tokyo Waterworks login credentials and JWT (the contract choice is in the settings), each value encrypted with an Android Keystore key.
- * The data never leaves the device (backups are disabled in the manifest).
+ * Persists the Tokyo Waterworks login credentials and JWT, each value encrypted with an Android Keystore key. The
+ * credentials are sent only to the official login; the file is in no backup (backups are disabled in the manifest).
+ * The contract choice is in the settings (`SettingsStore`).
  */
 class SessionStore(private val context: Context) {
     private val tokenKey = stringPreferencesKey("water_token")

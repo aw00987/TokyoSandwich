@@ -444,7 +444,8 @@ private fun CostLevel(
         val scroll = rememberScrollState()
         val density = LocalDensity.current
 
-        // While a row is held near the top or bottom edge of the list, the list scrolls under it.
+        // While a row is held near the top or bottom edge of the list, the list scrolls under it, a step per frame.
+        // The finger may not move meanwhile, so no drag event comes: the target is looked up again here.
         LaunchedEffect(drag, drag.dragging) {
             if (!drag.dragging) return@LaunchedEffect
             val edge = with(density) { 56.dp.toPx() }
@@ -741,7 +742,7 @@ private fun ItemEditDialog(
     )
 }
 
-/** Icon, name and note of a new cost or set. A set says it starts with "其他杂费". */
+/** Icon, name and note of a new cost or set. A new set is empty. */
 @Composable
 private fun NewItemDialog(
     kind: ItemKind,

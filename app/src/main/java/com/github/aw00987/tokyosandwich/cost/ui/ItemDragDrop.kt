@@ -29,8 +29,13 @@ sealed interface DropTarget {
 
 /**
  * The drag of one row of the cost list: long-press a row, carry it onto a set's row (its middle), between two rows
- * (the upper or lower part of a row) or onto the "move up" bar, and let go. Positions are in the coordinates of the drag area (the box that holds the bar, the list and the lifted item),
- * and the rows' bounds are read from the layout at the moment they are needed, so scrolling during a drag is fine.
+ * (the upper or lower part of a row) or onto the "move up" bar, and let go.
+ *
+ * Positions are in the coordinates of the drag area (the box that holds the bar, the list and the lifted item), and
+ * the rows' bounds are read from the layout at the moment they are needed, so scrolling during a drag is fine.
+ *
+ * Only what changes with the drag is Compose state ([draggedId], [pointer], [target]). [droppable] and [order] follow
+ * from the list and are set when the screen composes; the layout coordinates are set when it is laid out.
  */
 @Stable
 class ItemDragState {
@@ -101,9 +106,12 @@ class ItemDragState {
         if (index < 0) return null
         val id = order[index]
         val bounds = boundsOf(rows[id]) ?: return null
+        // How far down the row the finger is, 0 to 1. A row that takes no drop is halved between its two gaps; on a
+        // set's row the gaps keep only the outer quarters.
         val y = (pointer.y - bounds.top) / bounds.height
         if (id != dragged && id in droppable && y in 0.25f..0.75f) return DropTarget.Item(id)
         if (id == dragged) return null
+        // The gaps are numbered by the row below them; the one after the last row has no such row (null).
         val beforeIndex = if (y < 0.5f) index else index + 1
         val draggedIndex = order.indexOf(dragged)
         if (beforeIndex == draggedIndex || beforeIndex == draggedIndex + 1) return null
@@ -126,6 +134,7 @@ fun Modifier.dragSource(
     onDragStart: () -> Unit,
     onDrop: (id: Long, target: DropTarget) -> Unit,
 ): Modifier = composed {
+    // The gesture outlives recompositions (its keys do not change), so it calls the latest callbacks through these.
     val currentOnDrop by rememberUpdatedState(onDrop)
     val currentOnDragStart by rememberUpdatedState(onDragStart)
     DisposableEffect(state, id) {
@@ -143,6 +152,7 @@ fun Modifier.dragSource(
                     state.moveTo(id, change.position)
                 },
                 onDragEnd = {
+                    // Read before end() clears it.
                     val target = state.target
                     state.end()
                     if (target != null) currentOnDrop(id, target)

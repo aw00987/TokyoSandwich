@@ -61,7 +61,7 @@ data class PeriodSoFar(
 /**
  * Everything one sync produces for [contract]. A sync always builds it from the service's answer alone. Saved in two
  * parts: [records] merged by month into the bills in the ledger (the saved months the service no longer returns stay),
- * the rest as [SyncedData] in the settings. Read back, [records] are all the saved months.
+ * the rest as [SyncedData] in the [SyncStore]. Read back, [records] are all the saved months.
  */
 data class UsageData(
     /** The contract the records belong to. */

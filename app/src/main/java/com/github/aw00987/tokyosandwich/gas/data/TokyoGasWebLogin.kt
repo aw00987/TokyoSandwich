@@ -51,7 +51,8 @@ fun interface GasLogin {
  * `#submit-btn`, like the user would. The rest is the same as a manual login: Tokyo Gas's server redeems the code at
  * `…/auth/redirect` and sets the session cookies, and the members page after it is stopped before it loads.
  *
- * Every Tokyo Gas cookie is removed from the WebView before and after, so the app's in-memory session is the only copy.
+ * Every Tokyo Gas cookie is removed from the WebView before and after, so the returned session, which the repository
+ * saves encrypted, is the only copy.
  */
 class TokyoGasWebLogin(context: Context) : GasLogin {
     private val context = context.applicationContext
@@ -257,8 +258,8 @@ internal fun fillScript(loginId: String, password: String): String {
 
 /**
  * Removes the cookies of Tokyo Gas's login from the WebView: those of [hosts] (the pages the login went through) and of
- * the `tokyo-gas.co.jp` domain. Unlike TEPCO's `clearTepcoWebSession`, it leaves other sites' cookies alone, so a kept
- * TEPCO login stays. `CookieManager` has no per-site removal, so each cookie is overwritten with an expired one.
+ * the `tokyo-gas.co.jp` domain. Unlike TEPCO's `clearTepcoWebSession`, it leaves other sites' cookies alone, such as
+ * those of a TEPCO login in progress. `CookieManager` has no per-site removal, so each cookie is overwritten with an expired one.
  */
 fun clearTokyoGasWebSession(hosts: Collection<String> = listOf(TokyoGasAuth.HOST)) {
     val manager = CookieManager.getInstance()

@@ -26,7 +26,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 
-/** The session cookies are missing or no longer accepted (`LOGIN_AUTH_UNAUTHENTICATED`). The user has to log in again. */
+/** The session cookies are no longer accepted (`LOGIN_AUTH_UNAUTHENTICATED`): `GasRepository` logs in again by itself. */
 class GasSessionExpiredException : IOException("Tokyo Gas session expired")
 
 /** The service is busy (HTTP 429/503/504); try again later. */
@@ -36,8 +36,9 @@ class GasBusyException(status: Int) : IOException("HTTP $status")
 class GasApiException(val code: String) : IOException("Tokyo Gas API error: $code")
 
 /**
- * The `members.tokyo-gas.co.jp` session cookies, taken from the WebView after the user's login and kept in memory only.
- * The service renews them while it is used, so every response's `Set-Cookie` is applied ([update]).
+ * The `members.tokyo-gas.co.jp` session cookies, taken from the WebView after the automatic login. This object is the
+ * copy one sync works with; between syncs they are saved, encrypted, in the [GasAccountStore]. The service renews them
+ * while it is used, so every response's `Set-Cookie` is applied ([update]).
  */
 class GasSession private constructor(private val cookies: MutableMap<String, String>) {
     /** The `Cookie` header for the next request. */
@@ -164,9 +165,9 @@ class TokyoGasApi(
 }
 
 /**
- * The myTOKYOGAS login (see poc/api/东京燃气api.md §1). The user signs in on Tokyo Gas's own page in a WebView; the
- * code is redeemed by Tokyo Gas's server, which then sets the session cookies. The app only recognises the end of that
- * redirect and takes the cookies.
+ * The addresses of the myTOKYOGAS login (see poc/api/东京燃气api.md §1). [TokyoGasWebLogin] signs in on Tokyo Gas's own
+ * page with the saved ID and password; the code is redeemed by Tokyo Gas's server, which then sets the session cookies.
+ * The functions here recognise the end of that redirect, where the app takes the cookies.
  */
 object TokyoGasAuth {
     const val HOST = "members.tokyo-gas.co.jp"

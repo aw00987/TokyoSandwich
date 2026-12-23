@@ -42,6 +42,8 @@ Requires JDK 17 and the Android SDK (minSdk 34).
 
 Kotlin · Jetpack Compose · Material 3 · OkHttp · kotlinx.serialization · DataStore · Room
 
+How the code is organised: [docs/architecture.md](docs/architecture.md).
+
 > The official services' web APIs are not public and may change at any time. This is an unofficial
 > project, not affiliated with TEPCO, Tokyo Gas or the Bureau of Waterworks.
 
@@ -81,6 +83,8 @@ and PRs are welcome too.
 ./gradlew :app:testDebugUnitTest
 ```
 
+代码结构见 [docs/architecture.md](docs/architecture.md)（英文）。
+
 > 官方服务的网页接口并不公开，随时可能变化。本项目为非官方项目，与东京电力、东京燃气、东京都水道局无关。
 
 对于那些在东京生活的年轻人们，希望这个项目省去你访问乱七八糟网页的时间，让你能更有效的管理自己的财务状况，如果你觉得有用，请给我一个
@@ -119,6 +123,8 @@ JDK 17 と Android SDK（minSdk 34）が必要です。
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
 ```
+
+コードの構成は [docs/architecture.md](docs/architecture.md)（英語）をご覧ください。
 
 > 公式サービスの Web API は公開されておらず、予告なく変わる可能性があります。本プロジェクトは非公式で、東京電力・東京ガス・東京都水道局とは関係ありません。
 

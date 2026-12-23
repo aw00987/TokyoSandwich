@@ -50,9 +50,9 @@ data class SyncStatus(val running: Boolean = false, val error: SyncError? = null
  * they finish even when the screen that started them goes away) and never run at the same time.
  *
  * A provider adds its own account handling and implements [fetch]: everything from the API's answers to a finished
- * [UsageData]. The result must not depend on what was saved before. A sync saves it in one write: its months replace
- * the saved ones of the same month, the saved months it did not return stay, and the rest replaces what was saved. A
- * failed sync keeps the old data.
+ * [UsageData]. The result must not depend on what was saved before. A successful sync ends with one
+ * [UsageStore.save]: its months replace the saved ones of the same month, the saved months it did not return stay (if
+ * they are of the same contract), and the rest replaces what was saved. A failed sync keeps the old data.
  */
 abstract class ProviderRepository(
     /** The provider's saved data and settings (the contract choice, the client ID). */
@@ -107,7 +107,7 @@ abstract class ProviderRepository(
         }.also { job = it }
     }
 
-    /** Runs [prepare] and then a sync: [fetch], and one write that merges its result into the saved data. */
+    /** Runs [prepare] and then a sync: [fetch], and one [UsageStore.save] of its result. */
     protected suspend fun sync(prepare: suspend () -> Unit = {}) {
         _status.value = SyncStatus(running = true)
         val error = try {

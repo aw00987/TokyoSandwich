@@ -79,7 +79,8 @@ enum class BillOrigin { Manual, Recurring, Provider }
  * The one bill table: a row is one bill of one cost item for one month, in whole yen; an item has at most one bill per
  * month. Every kind of bill ends up as such rows: a bill typed in for a month, the months of a history entry, the
  * months a recurring bill has reached, and the monthly records of a provider's sync (on the provider's item; every
- * sync writes the months it returned anew and keeps the others). What only some origins have is in [ext] (column `ext1`, JSON).
+ * sync writes the months it returned anew and keeps the others). What only some origins have is in [ext] (column
+ * `ext1`, JSON).
  */
 @Entity(
     tableName = "bill",

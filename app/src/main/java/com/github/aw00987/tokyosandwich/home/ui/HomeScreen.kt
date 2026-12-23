@@ -120,7 +120,8 @@ fun HomeScreen(
         var settling by remember { mutableStateOf<String?>(null) }
         val settle = remember { Animatable(0f) }
 
-        // While a row is held near the top or bottom edge, the list scrolls under it.
+        // While a row is held near the top or bottom edge, the list scrolls under it, a step per frame. The finger may
+        // not move meanwhile, so no drag event comes: the row's displacement and target are worked out again here.
         LaunchedEffect(reorder.dragging) {
             if (!reorder.dragging) return@LaunchedEffect
             val edge = with(density) { 64.dp.toPx() }
@@ -152,6 +153,8 @@ fun HomeScreen(
                             cards = rest.toMutableList().apply { add(to, card) }
                             onMove(drop.key, to)
                         }
+                        // The row is laid out in its new place at once, but is still under the finger: it is drawn
+                        // [leftover] away from there and slides home.
                         settling = drop.key
                         scope.launch {
                             settle.snapTo(leftover)
@@ -223,6 +226,7 @@ fun HomeScreen(
                         ) {
                             Box(
                                 Modifier.graphicsLayer {
+                                    // Read here, while drawing, so following the finger recomposes nothing.
                                     translationY = when {
                                         dragged -> reorder.offset
                                         settling == card.key -> settle.value
