@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import java.io.File
 
 /**
  * What the providers keep on this device besides their bills, in a small JSON file of its own
@@ -60,9 +61,10 @@ data class SyncedData(
 fun UsageData.synced(at: Long): SyncedData = SyncedData(at, contract, contracts, soFar)
 
 /** Reads and writes [SyncState] (`provider_sync.json` in the app's private files, excluded from backups). */
-class SyncStore(context: Context) {
-    private val store =
-        jsonDataStore(context, "provider_sync.json", SyncState.serializer(), SyncState())
+class SyncStore(file: () -> File) {
+    constructor(context: Context) : this(privateFile(context, "provider_sync.json"))
+
+    private val store = jsonDataStore(file, SyncState.serializer(), SyncState())
 
     fun provider(kind: ProviderKind): Flow<ProviderSync> =
         store.data.map { it[kind] }.distinctUntilChanged()

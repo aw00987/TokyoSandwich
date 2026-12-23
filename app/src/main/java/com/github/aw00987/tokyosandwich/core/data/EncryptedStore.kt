@@ -10,6 +10,7 @@ import androidx.datastore.dataStoreFile
 import com.github.aw00987.tokyosandwich.core.KeystoreCipher
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -24,28 +25,27 @@ internal fun <T> decodeStored(serializer: KSerializer<T>, bytes: ByteArray): T =
     storedJson.decodeFromString(serializer, bytes.decodeToString())
 
 /**
- * A typed DataStore file in the app's private files (`files/datastore/`, excluded from backups), saved as the bytes
- * [write] makes. A file that cannot be read is replaced by [default]. Create only one per [fileName].
+ * A typed DataStore file, saved as the bytes [write] makes. A file that cannot be read (an empty one included: nothing
+ * saved here is ever empty) is replaced by [default]. With [keepDamaged] it is copied first ([keepDamagedCopy]); if
+ * that fails, the read fails and the file stays as it is. Create only one per [file].
  */
 private fun <T> fileDataStore(
-    context: Context,
-    fileName: String,
+    file: () -> File,
     default: T,
+    keepDamaged: Boolean,
     write: (T) -> ByteArray,
     read: (ByteArray) -> T,
-): DataStore<T> {
-    val appContext = context.applicationContext
-    return DataStoreFactory.create(
+): DataStore<T> =
+    DataStoreFactory.create(
         serializer = object : Serializer<T> {
             override val defaultValue = default
 
             override suspend fun readFrom(input: InputStream): T {
                 val bytes = input.readBytes()
-                if (bytes.isEmpty()) return default
                 return try {
                     read(bytes)
                 } catch (e: Exception) {
-                    throw CorruptionException("Cannot read $fileName", e)
+                    throw CorruptionException("Cannot read ${file().name}", e)
                 }
             }
 
@@ -53,22 +53,38 @@ private fun <T> fileDataStore(
                 output.write(write(t))
             }
         },
-        corruptionHandler = ReplaceFileCorruptionHandler { default },
-        produceFile = { appContext.dataStoreFile(fileName) },
+        corruptionHandler = ReplaceFileCorruptionHandler {
+            if (keepDamaged) keepDamagedCopy(file())
+            default
+        },
+        produceFile = file,
     )
+
+/** Copies [file] to `<name>.damaged-<time>` next to it, so what could not be read can still be looked at. */
+private fun keepDamagedCopy(file: File) {
+    file.copyTo(File(file.parentFile, "${file.name}.damaged-${System.currentTimeMillis()}"))
 }
 
-/** A [fileDataStore] saved as plain JSON, for what needs no encryption (the settings). */
+/**
+ * A [fileDataStore] saved as plain JSON, for what needs no encryption. [keepDamaged] is for what no sync brings back
+ * (the settings).
+ */
 internal fun <T> jsonDataStore(
-    context: Context,
-    fileName: String,
+    file: () -> File,
     serializer: KSerializer<T>,
     default: T,
+    keepDamaged: Boolean = false,
 ): DataStore<T> = fileDataStore(
-    context, fileName, default,
+    file, default, keepDamaged,
     write = { encodeStored(serializer, it) },
     read = { decodeStored(serializer, it) },
 )
+
+/** The DataStore file [fileName] in the app's private files (`files/datastore/`, excluded from backups). */
+internal fun privateFile(context: Context, fileName: String): () -> File {
+    val appContext = context.applicationContext
+    return { appContext.dataStoreFile(fileName) }
+}
 
 /**
  * A [fileDataStore] saved as JSON encrypted as a whole with the Android Keystore key, for accounts, passwords and
@@ -80,7 +96,7 @@ internal fun <T> encryptedDataStore(
     serializer: KSerializer<T>,
     default: T,
 ): DataStore<T> = fileDataStore(
-    context, fileName, default,
+    privateFile(context, fileName), default, keepDamaged = false,
     write = { KeystoreCipher.encrypt(encodeStored(serializer, it)) },
     read = { decodeStored(serializer, KeystoreCipher.decrypt(it)) },
 )

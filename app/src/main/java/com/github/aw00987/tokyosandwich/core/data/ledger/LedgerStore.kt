@@ -39,9 +39,18 @@ class LedgerStore(
      * Run when the app starts: makes the default tree if there is none, deletes the bills that do not fit the tree
      * ([orphanBills]) and the recurring bills of items that are gone, then adds the months the recurring bills have
      * reached since the app last ran.
+     *
+     * No tree although there are bills means the settings were lost, not that the app is new. The bills are the user's
+     * and still good, so none is deleted then or later ([AppSettings.keepsLostBills]), and the ids of the new tree
+     * start after theirs, so no new item takes them over.
      */
     suspend fun startUp() = lock.withLock {
-        settings.update { if (it.costs == null) it.copy(costs = defaultTree()) else it }
+        if (settings.current().costs == null) {
+            val bills = dao.allBills()
+            val tree = defaultTree().withIdsAfter(bills)
+            val lost = orphanBills(tree, bills).isNotEmpty()
+            settings.update { it.copy(costs = tree, keepsLostBills = lost) }
+        }
         repair()
     }
 
@@ -52,9 +61,12 @@ class LedgerStore(
                 costs = costs,
                 home = costs?.let { tree -> it.home.pruned(tree.items) } ?: it.home)
         }
-        val tree = currentTree() ?: return
-        val orphans = orphanBills(tree, dao.allBills())
-        if (orphans.isNotEmpty()) dao.deleteBillRows(orphans.map { it.id })
+        val saved = settings.current()
+        val tree = saved.costs ?: return
+        if (!saved.keepsLostBills) {
+            val orphans = orphanBills(tree, dao.allBills())
+            if (orphans.isNotEmpty()) dao.deleteBillRows(orphans.map { it.id })
+        }
         tree.recurring.forEach { insertReached(it) }
     }
 
@@ -418,9 +430,16 @@ class LedgerStore(
 
     // Export and import.
 
-    /** The settings and the user's bills (not the providers'), read together. */
+    /**
+     * The settings and the user's bills (not the providers'), read together. Bills that do not fit the tree are left
+     * out ([AppSettings.keepsLostBills]): an import would refuse the file for them.
+     */
     suspend fun snapshot(): Pair<AppSettings, List<BillEntity>> = lock.withLock {
-        settings.current() to dao.allBills().filter { it.origin != BillOrigin.Provider }
+        val saved = settings.current()
+        val bills = dao.allBills()
+        val lost = saved.costs?.let { orphanBills(it, bills) }.orEmpty().toSet()
+        saved.copy(keepsLostBills = false) to
+                bills.filter { it.origin != BillOrigin.Provider && it !in lost }
     }
 
     /**
@@ -428,7 +447,7 @@ class LedgerStore(
      * deleted; their next sync brings them back). Then the bills are checked against the tree, as at [startUp].
      */
     suspend fun replaceAll(imported: AppSettings, bills: List<BillEntity>) = lock.withLock {
-        settings.update { imported }
+        settings.update { imported.copy(keepsLostBills = false) }
         dao.replaceAllBills(bills)
         repair()
     }

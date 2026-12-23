@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import java.io.File
 
 /**
  * The user's data apart from the bills, in one JSON file (`settings.json`, not encrypted): the cost tree with its
@@ -22,6 +23,11 @@ data class AppSettings(
     val providers: ProvidersSettings = ProvidersSettings(),
     /** The home tab's cards; the three utilities until the user changes them. */
     val home: HomeLayout = HomeLayout(),
+    /**
+     * True once the default tree had to take the place of a lost one (a damaged settings file) while there were still
+     * bills of the lost tree. Those bills are then kept, although no item shows them; an import ends it.
+     */
+    val keepsLostBills: Boolean = false,
 )
 
 /** One [ProviderSettings] per provider. */
@@ -51,10 +57,15 @@ data class ProviderSettings(
     val selectedContract: String? = null,
 )
 
-/** Reads and writes [AppSettings] (`settings.json` in the app's private files, excluded from backups). */
-class SettingsStore(context: Context) {
+/**
+ * Reads and writes [AppSettings] (`settings.json` in the app's private files, excluded from backups). A file that
+ * cannot be read is copied to `settings.json.damaged-<time>` before the defaults replace it.
+ */
+class SettingsStore(file: () -> File) {
+    constructor(context: Context) : this(privateFile(context, "settings.json"))
+
     private val store =
-        jsonDataStore(context, "settings.json", AppSettings.serializer(), AppSettings())
+        jsonDataStore(file, AppSettings.serializer(), AppSettings(), keepDamaged = true)
 
     val data: Flow<AppSettings> = store.data
 

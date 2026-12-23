@@ -279,11 +279,18 @@ fun defaultTree(): CostTree {
     return CostTree(nextId = ROOT_ID + 1 + utilities.size, items = listOf(root) + utilities)
 }
 
+/** The tree with the ids it gives out next after every item's and recurring bill's id that [bills] name. */
+fun CostTree.withIdsAfter(bills: List<BillEntity>): CostTree {
+    val last = bills.maxOfOrNull { maxOf(it.itemId, it.recurringId ?: 0L) } ?: return this
+    return copy(nextId = maxOf(nextId, last + 1))
+}
+
 /**
  * The bills that do not fit the tree, which is what counts (there is no foreign key between the two): a bill whose
  * item is not a cost of the tree; a provider's bill not on its utility's item, or the user's bill on one; a recurring
  * bill whose recurring bill is gone, belongs to another item or does not run in its month. Such bills are left by a
- * change that stopped halfway, and are deleted when the app starts.
+ * change that stopped halfway, and are deleted when the app starts (unless the tree itself was lost:
+ * `LedgerStore.startUp`).
  */
 fun orphanBills(tree: CostTree, bills: List<BillEntity>): List<BillEntity> {
     val costs = tree.items.filter { it.kind == ItemKind.Cost }.associateBy { it.id }
