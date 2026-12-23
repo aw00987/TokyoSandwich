@@ -36,7 +36,7 @@ class ElectricityRepository(
     /** The account's email from the last login, or null when unknown. */
     val email: Flow<String?> = settings.data.map { it.email }.distinctUntilChanged()
 
-    /** Redeems the code from TEPCO's login page and syncs. */
+    /** Redeems the code from TEPCO's login page and syncs. Data of a different account is deleted first. */
     fun login(code: String, codeVerifier: String): Job = replaceJob {
         sync {
             settings.clearToken()
@@ -49,7 +49,7 @@ class ElectricityRepository(
             } catch (e: Exception) {
                 throw TepcoLoginFailedException(e.message ?: "network")
             }
-            settings.saveLogin(login.token, login.email)
+            if (settings.saveLogin(login.token, login.email)) forgetAccount()
         }
     }
 

@@ -45,7 +45,7 @@ class LostSettingsTest {
         val rent = ledger.itemNamed("rent").id
         ledger.addBills(rent, 80_000, "", listOf(YearMonth.of(2026, 1)))
         ledger.addRecurring(rent, 90_000, "", YearMonth.of(2026, 11), null)
-        ledger.mergeProviderRecords(
+        ledger.saveProviderRecords(
             ProviderKind.Water, listOf(MonthlyRecord(YearMonth.of(2026, 10), 9.0, 3_000))
         )
         file.readText()

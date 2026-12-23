@@ -414,15 +414,19 @@ class LedgerStore(
             }
 
     /**
-     * Merges a sync's records into the provider's, in one transaction: the months it returned are written anew, the
-     * others are kept ([mergeProviderBills]).
+     * Saves a sync's records as the provider's, in one transaction: the months it returned are written anew, the
+     * others are kept ([mergeProviderBills]), or deleted without [keepOthers] (they are another contract's).
      */
-    suspend fun mergeProviderRecords(provider: ProviderKind, records: List<MonthlyRecord>) =
-        lock.withLock {
-            val id = providerItemId(provider) ?: return@withLock
-            val now = clock()
-            dao.mergeProviderBills(id, records.map { it.toBill(now) })
-        }
+    suspend fun saveProviderRecords(
+        provider: ProviderKind,
+        records: List<MonthlyRecord>,
+        keepOthers: Boolean = true,
+    ) = lock.withLock {
+        val id = providerItemId(provider) ?: return@withLock
+        val now = clock()
+        val bills = records.map { it.toBill(now) }
+        if (keepOthers) dao.mergeProviderBills(id, bills) else dao.replaceProviderBills(id, bills)
+    }
 
     suspend fun clearProvider(provider: ProviderKind) = lock.withLock {
         providerItemId(provider)?.let { dao.deleteProviderBills(it) }

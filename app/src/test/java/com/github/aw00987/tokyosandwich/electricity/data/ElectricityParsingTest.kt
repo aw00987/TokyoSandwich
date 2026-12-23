@@ -7,6 +7,8 @@ import com.github.aw00987.tokyosandwich.core.data.decodeStored
 import com.github.aw00987.tokyosandwich.core.data.encodeStored
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
@@ -190,4 +192,13 @@ class ElectricityParsingTest {
 
     private fun billed(year: Int, month: Int, cost: Int = 3000 + month) =
         BilledMonth(YearMonth.of(year, month), 100.0 + month, cost)
+
+    @Test
+    fun anotherEmailIsAnotherAccount() {
+        assertTrue(isOtherAccount("a@example.com", "b@example.com"))
+        assertFalse(isOtherAccount("a@example.com", "A@Example.com"))
+        // Unknown on either side: the contract decides when the sync is saved.
+        assertFalse(isOtherAccount(null, "b@example.com"))
+        assertFalse(isOtherAccount("a@example.com", null))
+    }
 }

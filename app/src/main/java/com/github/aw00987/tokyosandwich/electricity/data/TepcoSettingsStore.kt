@@ -24,6 +24,10 @@ data class TepcoSettings(
     val token: TepcoToken? get() = accessToken?.let { TepcoToken(it, tokenExpiresAt) }
 }
 
+/** Whether a login as [new] is another account than [saved]; false when either email is unknown. */
+internal fun isOtherAccount(saved: String?, new: String?): Boolean =
+    saved != null && new != null && !saved.equals(new, ignoreCase = true)
+
 /** Saves [TepcoSettings] encrypted with the Android Keystore key (`electricity_data.enc`). */
 class TepcoSettingsStore(context: Context) {
     private val store =
@@ -38,15 +42,21 @@ class TepcoSettingsStore(context: Context) {
 
     suspend fun current(): TepcoSettings = store.data.first()
 
-    /** Saves a login: its token and, when the ID token had one, the account's email. */
-    suspend fun saveLogin(token: TepcoToken, email: String?) {
+    /**
+     * Saves a login: its token and, when the ID token had one, the account's email. Returns true if the email shows
+     * that this is another account than the last login's, so the caller deletes that account's data.
+     */
+    suspend fun saveLogin(token: TepcoToken, email: String?): Boolean {
+        var changed = false
         store.updateData {
+            changed = isOtherAccount(it.email, email)
             it.copy(
                 accessToken = token.accessToken,
                 tokenExpiresAt = token.expiresAt,
                 email = email ?: it.email
             )
         }
+        return changed
     }
 
     suspend fun clearToken() {

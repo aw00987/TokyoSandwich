@@ -13,7 +13,8 @@ data class SavedUsage(val data: UsageData? = null, val syncedAt: Long? = null)
  * A provider's saved data and settings. The data is in two places: its monthly records as bills of its item in the
  * [ledger], the rest ([SyncedData]) in its [ProviderSync]. The contract choice is in its [ProviderSettings]. The data
  * is never edited: a successful sync writes the months it computed anew (the saved months it did not return stay) and
- * replaces the rest, and a logout, an account change or a contract switch deletes it.
+ * replaces the rest, and a logout, an account change or a contract switch deletes it. The saved records are always of
+ * one contract.
  */
 class UsageStore(
     private val settings: SettingsStore,
@@ -28,11 +29,17 @@ class UsageStore(
         }
 
     /**
-     * The records first, merged into the saved ones by month in one transaction, then the synced data. If the second write fails, the new records show with
-     * the old contracts and sync time until the next sync replaces both.
+     * The records first, merged into the saved ones by month in one transaction, then the synced data. If the second
+     * write fails, the new records show with the old contracts and sync time until the next sync replaces both.
+     *
+     * Saved records of another contract are replaced, not merged. The user switching contracts has deleted them
+     * already ([clear]), but the provider's default contract can also change by itself (a new contract after moving, or
+     * another account).
      */
     suspend fun save(data: UsageData, syncedAt: Long) {
-        ledger.mergeProviderRecords(provider, data.records)
+        val savedContract = sync.current(provider).synced?.contract?.id
+        val sameContract = savedContract == null || savedContract == data.contract.id
+        ledger.saveProviderRecords(provider, data.records, keepOthers = sameContract)
         sync.update(provider) { it.copy(synced = data.synced(syncedAt)) }
     }
 

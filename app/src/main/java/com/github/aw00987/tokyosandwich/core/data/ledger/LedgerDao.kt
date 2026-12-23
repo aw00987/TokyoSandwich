@@ -86,6 +86,13 @@ abstract class LedgerDao {
         insertBills(merge.added)
     }
 
+    /** Replaces every synced bill of the provider's item [itemId] by [bills], in one transaction. */
+    @Transaction
+    open suspend fun replaceProviderBills(itemId: Long, bills: List<BillEntity>) {
+        deleteProviderBills(itemId)
+        mergeProviderBills(itemId, bills)
+    }
+
     /** For an import: every bill is replaced by [bills] (the user's), and the providers' are deleted. */
     @Transaction
     open suspend fun replaceAllBills(bills: List<BillEntity>) {
