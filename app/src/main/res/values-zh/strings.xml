@@ -275,5 +275,4 @@
     <string name="pie_share">占「%s」</string>
     <string name="pie_sub_items">包含项数</string>
     <string name="pie_back">返回上一层</string>
-    <string name="home_refresh">重新计算</string>
 </resources>

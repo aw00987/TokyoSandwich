@@ -275,5 +275,4 @@
     <string name="pie_share">「%s」に占める割合</string>
     <string name="pie_sub_items">含まれる項目数</string>
     <string name="pie_back">上の階層に戻る</string>
-    <string name="home_refresh">再計算</string>
 </resources>

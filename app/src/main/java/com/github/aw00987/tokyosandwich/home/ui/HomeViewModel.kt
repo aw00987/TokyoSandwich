@@ -12,17 +12,14 @@ import com.github.aw00987.tokyosandwich.core.data.ledger.CostItem
 import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
 import com.github.aw00987.tokyosandwich.core.data.ledger.MonthRange
 import com.github.aw00987.tokyosandwich.core.data.ledger.MonthTotals
-import com.github.aw00987.tokyosandwich.core.data.ledger.MonthTotalsCache
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -40,10 +37,6 @@ data class HomeUiState(
     val items: List<CostItem>,
     /** What every item cost in [month]; null while it is being computed. */
     val totals: MonthTotals?,
-    /** Counts the refreshes: the cards are built anew, in their default state, whenever it changes. */
-    val generation: Int = 0,
-    /** A refresh is running: the tab shows a spinner and takes no input. */
-    val refreshing: Boolean = false,
 )
 
 /** The months the home tab offers: [first] (the earliest bill) through [last], or [last] alone. */
@@ -52,13 +45,13 @@ fun homeMonths(first: YearMonth?, last: YearMonth): MonthRange =
 
 /**
  * The home tab: the month picked at its top (the last complete month until the user picks another), its cards (the
- * layout saved in the settings) and the month's totals of the cost tree, from the [totals] cache.
+ * layout saved in the settings) and the month's totals of the cost tree, which follow every change to the bills and
+ * the tree.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val ledger: LedgerStore,
     private val settings: SettingsStore,
-    private val totals: MonthTotalsCache,
     private val saved: SavedStateHandle,
     currentMonth: () -> YearMonth = YearMonth::now,
 ) : ViewModel() {
@@ -74,13 +67,9 @@ class HomeViewModel(
         (month ?: lastMonth).coerceIn(range.start, range.end)
     }.distinctUntilChanged()
 
-    private val generation = MutableStateFlow(0)
-    private val refreshing = MutableStateFlow(false)
-
-    // Asked for again after every refresh, which empties the cache.
+    // Starts with null, so the rest of the state does not wait for the first totals.
     private val monthTotals: Flow<MonthTotals?> =
-        combine(month, generation) { month, _ -> month }
-            .mapLatest<YearMonth, MonthTotals?> { totals.get(it) }
+        month.flatMapLatest<YearMonth, MonthTotals?> { ledger.monthTotals(it) }
             .onStart { emit(null) }
 
     private val layout: Flow<HomeLayout> = settings.data.map { it.home }.distinctUntilChanged()
@@ -96,33 +85,7 @@ class HomeViewModel(
         ) { month, range, layout, items, totals ->
             // The totals of the month shown before are not this month's.
             HomeUiState(month, range, layout.cards, items, totals?.takeIf { it.month == month })
-        }.combine(generation) { state, generation -> state.copy(generation = generation) }
-            .combine(refreshing) { state, refreshing -> state.copy(refreshing = refreshing) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /**
-     * Computes everything again from the bills and the tree as they are now: the cached months are forgotten, the
-     * usual ones and the month shown are computed anew, and the cards start over in their default state (a ring
-     * chart on its own set, every drawer closed). The picked month stays. Meanwhile [HomeUiState.refreshing] is set.
-     */
-    fun refresh() {
-        if (refreshing.value) return
-        refreshing.value = true
-        viewModelScope.launch {
-            try {
-                val shown = state.value?.month
-                // Long enough for the spinner to be seen as an answer to the tap.
-                val pause = launch { delay(MIN_REFRESH_MS) }
-                totals.invalidate()
-                totals.warmUp()
-                shown?.let { totals.get(it) }
-                pause.join()
-                generation.value++
-            } finally {
-                refreshing.value = false
-            }
-        }
-    }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun selectMonth(month: YearMonth) {
         saved[KEY_MONTH] = month.toString()
@@ -151,6 +114,5 @@ class HomeViewModel(
 
     private companion object {
         const val KEY_MONTH = "home_month"
-        const val MIN_REFRESH_MS = 400L
     }
 }

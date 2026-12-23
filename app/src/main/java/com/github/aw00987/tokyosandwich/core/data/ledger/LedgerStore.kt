@@ -5,6 +5,7 @@ import com.github.aw00987.tokyosandwich.core.data.MonthlyRecord
 import com.github.aw00987.tokyosandwich.core.data.SettingsStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -217,12 +218,11 @@ class LedgerStore(
     /** The earliest month that has a bill, null when there is none. */
     val firstMonth: Flow<YearMonth?> = dao.firstMonth().distinctUntilChanged()
 
-    /** What every item cost in [month], added up the tree as it is now ([rollUp]). */
-    suspend fun monthTotals(month: YearMonth): MonthTotals {
-        val items = currentTree()?.items.orEmpty()
-        val own = dao.monthAmounts(month).associate { it.itemId to it.amount }
-        return MonthTotals(month, rollUp(items, own))
-    }
+    /** What every item cost in [month], added up the tree ([rollUp]); again whenever a bill or the tree changes. */
+    fun monthTotals(month: YearMonth): Flow<MonthTotals> =
+        combine(items, dao.monthAmounts(month)) { items, amounts ->
+            MonthTotals(month, rollUp(items, amounts.associate { it.itemId to it.amount }))
+        }.distinctUntilChanged()
 
     // The user's bills.
 

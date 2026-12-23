@@ -34,7 +34,7 @@ abstract class LedgerDao {
 
     /** What each item's bill of [month] amounts to (an item has at most one bill a month). */
     @Query("SELECT item_id AS itemId, amount FROM bill WHERE month = :month")
-    abstract suspend fun monthAmounts(month: YearMonth): List<ItemAmount>
+    abstract fun monthAmounts(month: YearMonth): Flow<List<ItemAmount>>
 
     /** The earliest month that has a bill, null when there is none. */
     @Query("SELECT MIN(month) FROM bill")

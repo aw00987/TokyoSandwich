@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
     private val homeViewModel: HomeViewModel by viewModels {
         viewModelFactory {
             initializer {
-                HomeViewModel(app.ledger, app.settings, app.monthTotals, createSavedStateHandle())
+                HomeViewModel(app.ledger, app.settings, createSavedStateHandle())
             }
         }
     }

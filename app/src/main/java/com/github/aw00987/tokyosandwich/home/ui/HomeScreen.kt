@@ -3,8 +3,6 @@ package com.github.aw00987.tokyosandwich.home.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,10 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -44,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -75,45 +70,11 @@ private val CARD_SPACING = 12.dp
  * changes place ([onMove]), carried onto the bar that covers the top bar meanwhile it is removed ([onRemove], which a
  * snackbar can undo with [onRestore]). The rows are in a plain scrolling `Column`, not a `LazyColumn`, so the dragged
  * row's gesture survives scrolling; keep it that way.
- *
- * The refresh button in the top bar ([onRefresh]) computes every card again from the saved bills and the tree; while
- * it runs the tab is covered by a spinner, and afterwards the cards are in their default state.
  */
 @Composable
 fun HomeScreen(
     state: HomeUiState?,
     onSelectMonth: (YearMonth) -> Unit,
-    onRefresh: () -> Unit,
-    onMove: (key: String, to: Int) -> Unit,
-    onRemove: (HomeCard) -> Unit,
-    onRestore: (HomeCard, index: Int) -> Unit,
-    bills: (itemId: Long) -> Flow<List<BillEntity>>,
-    providerCard: @Composable (ProviderKind, YearMonth, Modifier) -> Unit,
-) {
-    Box(Modifier.fillMaxSize()) {
-        HomeBoard(state, onSelectMonth, onRefresh, onMove, onRemove, onRestore, bills, providerCard)
-        // While the cards are computed again, the tab is covered and takes no input.
-        if (state?.refreshing == true) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            while (true) awaitPointerEvent().changes.forEach { it.consume() }
-                        }
-                    },
-                contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
-        }
-    }
-}
-
-@Composable
-private fun HomeBoard(
-    state: HomeUiState?,
-    onSelectMonth: (YearMonth) -> Unit,
-    onRefresh: () -> Unit,
     onMove: (key: String, to: Int) -> Unit,
     onRemove: (HomeCard) -> Unit,
     onRestore: (HomeCard, index: Int) -> Unit,
@@ -125,7 +86,7 @@ private fun HomeBoard(
     Scaffold(
         topBar = {
             Box {
-                HomeTopBar(state?.month, state?.range, onSelectMonth, onRefresh)
+                HomeTopBar(state?.month, state?.range, onSelectMonth)
                 if (reorder.dragging) {
                     RemoveBar(
                         hovered = reorder.overRemove,
@@ -239,9 +200,8 @@ private fun HomeBoard(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(CARD_SPACING),
             ) {
-                // A refresh builds every card anew: ring charts back on their own set, drawers closed.
                 rows.forEach { card ->
-                    key(shown.generation, card.key) {
+                    key(card.key) {
                         val dragged = reorder.draggedKey == card.key
                         // The other rows slide out of the dragged one's way; once it is let go they are in place.
                         val shift by animateFloatAsState(
@@ -307,17 +267,13 @@ private fun HomeBoard(
     }
 }
 
-/**
- * The logo, then the button that computes the cards again from the saved bills and the month every card shows.
- * Syncing a provider is on its row in the settings.
- */
+/** The logo and the month every card shows. Syncing a provider is on its row in the settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeTopBar(
     month: YearMonth?,
     range: MonthRange?,
     onSelectMonth: (YearMonth) -> Unit,
-    onRefresh: () -> Unit,
 ) {
     TopAppBar(
         navigationIcon = {
@@ -333,12 +289,6 @@ private fun HomeTopBar(
         title = {},
         actions = {
             if (month != null && range != null) {
-                IconButton(onClick = onRefresh) {
-                    Icon(
-                        painterResource(R.drawable.ic_refresh),
-                        stringResource(R.string.home_refresh)
-                    )
-                }
                 MonthSelector(month, range, onSelectMonth)
             }
         },

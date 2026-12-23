@@ -188,7 +188,6 @@ fun AppRoot(
                 Tab.Home -> HomeScreen(
                     state = homeState,
                     onSelectMonth = home::selectMonth,
-                    onRefresh = home::refresh,
                     onMove = home::move,
                     onRemove = home::remove,
                     onRestore = home::restore,

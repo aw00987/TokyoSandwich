@@ -50,14 +50,6 @@ class CostTotalsTest {
     }
 
     @Test
-    fun theWarmMonthsAreTheLastCompleteOnes() {
-        assertEquals(
-            listOf(YearMonth.of(2026, 1), YearMonth.of(2025, 12), YearMonth.of(2025, 11)),
-            lastCompleteMonths(YearMonth.of(2026, 2)),
-        )
-    }
-
-    @Test
     fun aSetIsSplitIntoItsLargestItemsAndTheRest() {
         val children = (1L..11L).map { item(it, 0, ItemKind.Cost) }
         // 1 and 2 cost nothing; 3..11 cost 30, 40, … 110; 5 costs as much as 6.

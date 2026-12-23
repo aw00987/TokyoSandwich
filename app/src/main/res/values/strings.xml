@@ -275,5 +275,4 @@
     <string name="pie_share">Share of %s</string>
     <string name="pie_sub_items">Items inside</string>
     <string name="pie_back">Back to the level above</string>
-    <string name="home_refresh">Recalculate</string>
 </resources>

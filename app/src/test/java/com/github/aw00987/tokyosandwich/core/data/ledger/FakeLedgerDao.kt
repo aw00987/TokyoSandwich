@@ -22,8 +22,9 @@ class FakeLedgerDao : LedgerDao() {
 
     override suspend fun billCount(itemIds: Set<Long>) = rows.value.count { it.itemId in itemIds }
 
-    override suspend fun monthAmounts(month: YearMonth): List<ItemAmount> =
-        rows.value.filter { it.month == month }.map { ItemAmount(it.itemId, it.amount) }
+    override fun monthAmounts(month: YearMonth): Flow<List<ItemAmount>> = rows.map { all ->
+        all.filter { it.month == month }.map { ItemAmount(it.itemId, it.amount) }
+    }
 
     override fun firstMonth(): Flow<YearMonth?> = rows.map { all -> all.minOfOrNull { it.month } }
 

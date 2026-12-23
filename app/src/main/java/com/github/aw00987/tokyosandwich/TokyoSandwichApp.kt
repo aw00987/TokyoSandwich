@@ -8,7 +8,6 @@ import com.github.aw00987.tokyosandwich.core.data.SyncStore
 import com.github.aw00987.tokyosandwich.core.data.UsageStore
 import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerDatabase
 import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
-import com.github.aw00987.tokyosandwich.core.data.ledger.MonthTotalsCache
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
 import com.github.aw00987.tokyosandwich.cost.ui.builtInNames
 import com.github.aw00987.tokyosandwich.electricity.data.ElectricityRepository
@@ -51,9 +50,6 @@ class TokyoSandwichApp : Application() {
         )
     }
 
-    /** What the cost tree cost month by month, kept in memory for the home tab. */
-    val monthTotals by lazy { MonthTotalsCache(ledger) }
-
     /** Export and import of the user's data. */
     val backup by lazy { BackupService(ledger, sync, itemNames) }
 
@@ -91,10 +87,6 @@ class TokyoSandwichApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Recurring bills have no background job: the months that came since the last start get their bills now.
-        // The home tab's months are computed once the bills are in order.
-        appScope.launch {
-            ledger.startUp()
-            monthTotals.warmUp()
-        }
+        appScope.launch { ledger.startUp() }
     }
 }
