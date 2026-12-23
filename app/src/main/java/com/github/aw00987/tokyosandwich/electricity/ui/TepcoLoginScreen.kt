@@ -49,7 +49,7 @@ private val RequestSaver = listSaver<TepcoAuth.Request, String>(
  *
  * The redirect back to the official web app is caught before it loads, and its code goes to [onCode] together with
  * the PKCE verifier. [onError] gets Auth0's error code. The login state the app keeps is the token it redeems, so the
- * caller clears the WebView's session ([clearTepcoWebSession]) after every login.
+ * WebView's session is cleared ([clearTepcoWebSession]) as soon as a login ends either way.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled")
@@ -108,6 +108,7 @@ fun TepcoLoginScreen(
                                         ?: return false
                                 if (handledState == attempt.state) return true
                                 handledState = attempt.state
+                                clearTepcoWebSession()
                                 when (callback) {
                                     is TepcoAuth.Callback.Code ->
                                         currentOnCode(callback.code, attempt.codeVerifier)

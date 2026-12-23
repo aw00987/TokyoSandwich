@@ -25,4 +25,10 @@ class ElectricityViewModel(private val repository: ElectricityRepository) :
     }
 
     fun loginFailed(code: String) = repository.loginFailed(code)
+
+    /** Also ends TEPCO's session in the WebView, so the next login asks for the account again. */
+    override fun logout() {
+        super.logout()
+        clearTepcoWebSession()
+    }
 }

@@ -98,7 +98,7 @@ open class ProviderViewModel(private val repository: ProviderRepository) : ViewM
     }
 
     /** Deletes the account and its saved data in the background. */
-    fun logout() {
+    open fun logout() {
         forgetContracts()
         repository.logout()
     }
