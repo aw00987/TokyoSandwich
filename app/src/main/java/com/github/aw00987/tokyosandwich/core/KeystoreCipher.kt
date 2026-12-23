@@ -10,7 +10,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * AES-GCM with a non-exportable Android Keystore key, shared by everything the app persists about the user
- * (the water `SessionStore` and every file made by `encryptedDataStore`). Output is `iv || ciphertext+tag`.
+ * (the water `WaterAccountStore` and every file made by `encryptedDataStore`). Output is `iv || ciphertext+tag`.
  */
 internal object KeystoreCipher {
     private const val KEYSTORE = "AndroidKeyStore"

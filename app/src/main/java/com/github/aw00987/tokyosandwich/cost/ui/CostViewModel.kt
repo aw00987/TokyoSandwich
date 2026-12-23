@@ -9,7 +9,7 @@ import com.github.aw00987.tokyosandwich.core.data.ledger.CostItem
 import com.github.aw00987.tokyosandwich.core.data.ledger.DeletionCheck
 import com.github.aw00987.tokyosandwich.core.data.ledger.ItemKind
 import com.github.aw00987.tokyosandwich.core.data.ledger.ItemResult
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.RecurringBill
 import com.github.aw00987.tokyosandwich.core.data.ledger.TakenMonths
 import com.github.aw00987.tokyosandwich.core.data.ledger.childrenOf
@@ -17,6 +17,7 @@ import com.github.aw00987.tokyosandwich.core.data.ledger.nameClash
 import com.github.aw00987.tokyosandwich.core.data.ledger.pathTo
 import com.github.aw00987.tokyosandwich.core.data.ledger.root
 import com.github.aw00987.tokyosandwich.core.data.ledger.takenMonths
+import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +33,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.YearMonth
 
 /** A sub-item as its row shows it. */
 data class CostChild(val item: CostItem, val childCount: Int)
@@ -97,7 +97,7 @@ data class PendingDeletion(val item: CostItem, val check: DeletionCheck)
  * leave the screen pointing at something that is gone.
  */
 class CostViewModel(
-    private val ledger: LedgerStore,
+    private val ledger: LedgerRepository,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val currentId: StateFlow<Long?> = saved.getStateFlow(KEY_CURRENT, null)

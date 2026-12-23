@@ -5,13 +5,13 @@ import com.github.aw00987.tokyosandwich.core.data.ProviderRepository
 import com.github.aw00987.tokyosandwich.core.data.SyncError
 import com.github.aw00987.tokyosandwich.core.data.UsageData
 import com.github.aw00987.tokyosandwich.core.data.UsageStore
+import java.time.format.DateTimeFormatter
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import java.time.format.DateTimeFormatter
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The TEPCO account and its data. The app does not log in by itself: the user logs in on TEPCO's own page, and the
@@ -24,7 +24,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class ElectricityRepository(
     private val api: TepcoApi,
-    private val settings: TepcoSettingsStore,
+    private val account: TepcoAccountStore,
     store: UsageStore,
     private val texts: Texts,
     scope: CoroutineScope,
@@ -34,12 +34,12 @@ class ElectricityRepository(
     override val connected: Flow<Boolean> = usage.map { it != null }
 
     /** The account's email from the last login, or null when unknown. */
-    val email: Flow<String?> = settings.data.map { it.email }.distinctUntilChanged()
+    val email: Flow<String?> = account.data.map { it.email }.distinctUntilChanged()
 
     /** Redeems the code from TEPCO's login page and syncs. Data of a different account is deleted first. */
     fun login(code: String, codeVerifier: String): Job = replaceJob {
         sync {
-            settings.clearToken()
+            account.clearToken()
             val login = try {
                 api.exchangeCode(code, codeVerifier, clock())
             } catch (e: TepcoLoginFailedException) {
@@ -49,7 +49,7 @@ class ElectricityRepository(
             } catch (e: Exception) {
                 throw TepcoLoginFailedException(e.message ?: "network")
             }
-            if (settings.saveLogin(login.token, login.email)) forgetAccount()
+            if (account.saveLogin(login.token, login.email)) forgetAccount()
         }
     }
 
@@ -59,7 +59,7 @@ class ElectricityRepository(
     /** Deletes the login, the email, the contract choice and all saved data. Sends no request. */
     override fun logout(): Job = replaceJob {
         finish()
-        settings.clear()
+        account.clear()
         forgetAccount()
     }
 
@@ -78,12 +78,12 @@ class ElectricityRepository(
      */
     override suspend fun fetch(): UsageData {
         val accessToken =
-            settings.current().token?.takeUnless { it.isExpired(clock()) }?.accessToken
+            account.current().token?.takeUnless { it.isExpired(clock()) }?.accessToken
                 ?: throw TepcoSessionExpiredException()
         return try {
             fetchWith(accessToken)
         } catch (e: TepcoSessionExpiredException) {
-            settings.clearToken() // no renewal: the user logs in again when they want newer data
+            account.clearToken() // no renewal: the user logs in again when they want newer data
             throw e
         }
     }

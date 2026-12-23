@@ -1,10 +1,10 @@
 package com.github.aw00987.tokyosandwich.core.data
 
 import com.github.aw00987.tokyosandwich.core.LocalDateSerializer
-import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import kotlinx.serialization.Serializable
 
 // The one model every provider saves. A provider's own processing (parsing, estimating, rounding) ends here: what the
 // device keeps, and what the screens read, is only this.
@@ -12,7 +12,7 @@ import java.time.temporal.ChronoUnit
 /**
  * One month of one utility: how much was used and what it cost (whole yen, tax included). What "month" means is the
  * provider's choice (a calendar month for water, the billing month for electricity and gas); [note] says so where it
- * matters. It is saved as a bill of the provider's cost item (see `ledger/LedgerStore`).
+ * matters. It is saved as a bill of the provider's cost item (see `ledger/LedgerRepository`).
  */
 data class MonthlyRecord(
     val month: YearMonth,

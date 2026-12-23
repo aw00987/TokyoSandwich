@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  * in the ledger.
  */
 @Serializable
-data class TepcoSettings(
+data class TepcoAccount(
     /** The access token of the last login, kept until it expires or is rejected; never renewed. */
     val accessToken: String? = null,
     /** When [accessToken] expires, in epoch milliseconds. */
@@ -29,19 +29,19 @@ data class TepcoSettings(
 internal fun isOtherAccount(saved: String?, new: String?): Boolean =
     saved != null && new != null && !saved.equals(new, ignoreCase = true)
 
-/** Saves [TepcoSettings] encrypted with the Android Keystore key (`electricity_data.enc`). */
-class TepcoSettingsStore(context: Context) {
+/** Saves [TepcoAccount] encrypted with the Android Keystore key (`electricity_data.enc`). */
+class TepcoAccountStore(context: Context) {
     private val store =
         encryptedDataStore(
             context,
             "electricity_data.enc",
-            TepcoSettings.serializer(),
-            TepcoSettings()
+            TepcoAccount.serializer(),
+            TepcoAccount()
         )
 
-    val data: Flow<TepcoSettings> = store.data
+    val data: Flow<TepcoAccount> = store.data
 
-    suspend fun current(): TepcoSettings = store.data.first()
+    suspend fun current(): TepcoAccount = store.data.first()
 
     /**
      * Saves a login: its token and, when the ID token had one, the account's email. Returns true if the email shows
@@ -66,6 +66,6 @@ class TepcoSettingsStore(context: Context) {
 
     /** Forgets the login and the email. */
     suspend fun clear() {
-        store.updateData { TepcoSettings() }
+        store.updateData { TepcoAccount() }
     }
 }

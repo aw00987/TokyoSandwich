@@ -7,17 +7,17 @@ import com.github.aw00987.tokyosandwich.core.data.SettingsStore
 import com.github.aw00987.tokyosandwich.core.data.SyncStore
 import com.github.aw00987.tokyosandwich.core.data.UsageStore
 import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerDatabase
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
 import com.github.aw00987.tokyosandwich.cost.ui.builtInNames
 import com.github.aw00987.tokyosandwich.electricity.data.ElectricityRepository
+import com.github.aw00987.tokyosandwich.electricity.data.TepcoAccountStore
 import com.github.aw00987.tokyosandwich.electricity.data.TepcoApi
-import com.github.aw00987.tokyosandwich.electricity.data.TepcoSettingsStore
 import com.github.aw00987.tokyosandwich.gas.data.GasAccountStore
 import com.github.aw00987.tokyosandwich.gas.data.GasRepository
 import com.github.aw00987.tokyosandwich.gas.data.TokyoGasApi
 import com.github.aw00987.tokyosandwich.gas.data.TokyoGasWebLogin
-import com.github.aw00987.tokyosandwich.water.data.SessionStore
+import com.github.aw00987.tokyosandwich.water.data.WaterAccountStore
 import com.github.aw00987.tokyosandwich.water.data.WaterApi
 import com.github.aw00987.tokyosandwich.water.data.WaterRepository
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +43,7 @@ class TokyoSandwichApp : Application() {
 
     /** The cost tree and every bill: the user's, and the providers' synced monthly records. */
     val ledger by lazy {
-        LedgerStore(
+        LedgerRepository(
             LedgerDatabase.create(this).dao(),
             settings,
             itemNames,
@@ -56,7 +56,7 @@ class TokyoSandwichApp : Application() {
     val waterRepository by lazy {
         WaterRepository(
             WaterApi(),
-            SessionStore(this),
+            WaterAccountStore(this),
             UsageStore(settings, sync, ledger, ProviderKind.Water),
             texts,
             appScope,
@@ -66,7 +66,7 @@ class TokyoSandwichApp : Application() {
     val electricityRepository by lazy {
         ElectricityRepository(
             TepcoApi(),
-            TepcoSettingsStore(this),
+            TepcoAccountStore(this),
             UsageStore(settings, sync, ledger, ProviderKind.Electricity),
             texts,
             appScope,

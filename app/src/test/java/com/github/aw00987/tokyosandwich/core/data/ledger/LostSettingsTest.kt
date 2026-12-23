@@ -4,6 +4,8 @@ import com.github.aw00987.tokyosandwich.core.data.BackupService
 import com.github.aw00987.tokyosandwich.core.data.MonthlyRecord
 import com.github.aw00987.tokyosandwich.core.data.SettingsStore
 import com.github.aw00987.tokyosandwich.core.data.SyncStore
+import java.io.File
+import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -12,8 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.YearMonth
 
 /** What happens to the bills when `settings.json`, which holds the cost tree, cannot be read. Uses real files. */
 class LostSettingsTest {
@@ -25,18 +25,18 @@ class LostSettingsTest {
     private var starts = 0
 
     /** The app as it starts: a DataStore may be opened only once per file, so each start works on a copy. */
-    private fun start(settings: String?): Pair<LedgerStore, File> = runBlocking {
+    private fun start(settings: String?): Pair<LedgerRepository, File> = runBlocking {
         val run = folder.newFolder("run${++starts}")
         val file = File(run, "settings.json")
         settings?.let(file::writeText)
-        val ledger = LedgerStore(dao, SettingsStore { file }, currentMonth = { now })
+        val ledger = LedgerRepository(dao, SettingsStore { file }, currentMonth = { now })
         ledger.startUp()
         ledger to file
     }
 
     private fun File.damagedCopies() = parentFile!!.listFiles()!!.filter { ".damaged-" in it.name }
 
-    private suspend fun LedgerStore.itemNamed(title: String) = items.first().single { it.title == title }
+    private suspend fun LedgerRepository.itemNamed(title: String) = items.first().single { it.title == title }
 
     /** A cost with a manual and a recurring bill, and a synced one; returns the settings file as saved. */
     private fun filled(): String = runBlocking {

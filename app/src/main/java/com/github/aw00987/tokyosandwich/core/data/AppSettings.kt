@@ -3,12 +3,12 @@ package com.github.aw00987.tokyosandwich.core.data
 import android.content.Context
 import com.github.aw00987.tokyosandwich.core.data.ledger.CostTree
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
+import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
-import java.io.File
 
 /**
  * The user's data apart from the bills, in one JSON file (`settings.json`, not encrypted): the cost tree with its
@@ -18,7 +18,7 @@ import java.io.File
  */
 @Serializable
 data class AppSettings(
-    /** Null until the app has made the default tree (`LedgerStore.startUp`). */
+    /** Null until the app has made the default tree (`LedgerRepository.startUp`). */
     val costs: CostTree? = null,
     val providers: ProvidersSettings = ProvidersSettings(),
     /** The home tab's cards; the three utilities until the user changes them. */

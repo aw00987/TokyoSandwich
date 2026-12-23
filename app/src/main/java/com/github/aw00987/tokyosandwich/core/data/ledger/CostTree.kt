@@ -290,7 +290,7 @@ fun CostTree.withIdsAfter(bills: List<BillEntity>): CostTree {
  * item is not a cost of the tree; a provider's bill not on its utility's item, or the user's bill on one; a recurring
  * bill whose recurring bill is gone, belongs to another item or does not run in its month. Such bills are left by a
  * change that stopped halfway, and are deleted when the app starts (unless the tree itself was lost:
- * `LedgerStore.startUp`).
+ * `LedgerRepository.startUp`).
  */
 fun orphanBills(tree: CostTree, bills: List<BillEntity>): List<BillEntity> {
     val costs = tree.items.filter { it.kind == ItemKind.Cost }.associateBy { it.id }

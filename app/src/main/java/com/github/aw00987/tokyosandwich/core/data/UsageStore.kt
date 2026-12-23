@@ -1,10 +1,10 @@
 package com.github.aw00987.tokyosandwich.core.data
 
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import java.util.UUID
 
 /** What a provider has saved: its data (null when none) and when it was synced. */
 data class SavedUsage(val data: UsageData? = null, val syncedAt: Long? = null)
@@ -19,7 +19,7 @@ data class SavedUsage(val data: UsageData? = null, val syncedAt: Long? = null)
 class UsageStore(
     private val settings: SettingsStore,
     private val sync: SyncStore,
-    private val ledger: LedgerStore,
+    private val ledger: LedgerRepository,
     private val provider: ProviderKind,
 ) {
     /** Without [ProviderSync.synced] the provider has no data, whatever bills are still in the ledger. */

@@ -5,11 +5,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.github.aw00987.tokyosandwich.core.KeystoreCipher
+import java.util.Base64
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.util.Base64
 
 private val Context.sessionDataStore by preferencesDataStore(name = "session")
 
@@ -21,7 +21,7 @@ data class Credentials(val loginId: String, val password: String)
  * credentials are sent only to the official login; the file is in no backup (backups are disabled in the manifest).
  * The contract choice is in the settings (`SettingsStore`).
  */
-class SessionStore(private val context: Context) {
+class WaterAccountStore(private val context: Context) {
     private val tokenKey = stringPreferencesKey("water_token")
     private val loginIdKey = stringPreferencesKey("water_login_id")
     private val passwordKey = stringPreferencesKey("water_password")

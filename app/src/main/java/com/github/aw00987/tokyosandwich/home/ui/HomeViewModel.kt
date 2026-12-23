@@ -9,9 +9,10 @@ import com.github.aw00987.tokyosandwich.core.data.SettingsStore
 import com.github.aw00987.tokyosandwich.core.data.homeCardOf
 import com.github.aw00987.tokyosandwich.core.data.ledger.BillEntity
 import com.github.aw00987.tokyosandwich.core.data.ledger.CostItem
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.MonthRange
 import com.github.aw00987.tokyosandwich.core.data.ledger.MonthTotals
+import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.YearMonth
 
 /** What the home tab shows. */
 data class HomeUiState(
@@ -50,7 +50,7 @@ fun homeMonths(first: YearMonth?, last: YearMonth): MonthRange =
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
-    private val ledger: LedgerStore,
+    private val ledger: LedgerRepository,
     private val settings: SettingsStore,
     private val saved: SavedStateHandle,
     currentMonth: () -> YearMonth = YearMonth::now,

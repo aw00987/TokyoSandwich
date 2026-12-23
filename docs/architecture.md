@@ -12,7 +12,7 @@ There is one Gradle module, `app/`. Everything is under `com.github.aw00987.toky
 | root | `MainActivity`, and `TokyoSandwichApp`, which builds the app's singletons by hand (no DI library) |
 | `core/` | encryption (`KeystoreCipher`), parsing and formatting |
 | `core/data/` | the saved model (`UsageData`), the settings and sync files, export and import, and `ProviderRepository`, the sync every provider shares |
-| `core/data/ledger/` | the cost tree and all bills behind one class, `LedgerStore`; the tree's rules are pure functions in `CostTree.kt` |
+| `core/data/ledger/` | the cost tree and all bills behind one class, `LedgerRepository`; the tree's rules are pure functions in `CostTree.kt` |
 | `core/ui/` | what the providers' screens share: view model, home card, charts, settings parts, error dialog |
 | `water/`, `electricity/`, `gas/` | one provider each: `data/` (API client, login, processing, repository) and `ui/` (texts and colours, view model, settings page) |
 | `cost/ui/` | the cost tab: the tree as a file manager, bills, recurring bills |
@@ -26,7 +26,7 @@ Compose screen → ViewModel → repository → official API
                                        ↘ files and database on the device
 ```
 
-The cost and home tabs have no API: their view models use `LedgerStore` (and the home tab
+The cost and home tabs have no API: their view models use `LedgerRepository` (and the home tab
 `SettingsStore`, for its layout) directly.
 
 ## Where data is stored
@@ -36,17 +36,17 @@ Everything is in the app's private storage and excluded from system backups. The
 | File | Contents | Class | Encrypted | If it is lost |
 |---|---|---|---|---|
 | `settings.json` | cost tree, recurring bills, chosen contracts, home layout | `SettingsStore` | no | user data, only an export brings it back |
-| `cost.db` (Room) | every bill, typed in or synced, one row per cost and month | `LedgerStore` | no | user data, only an export brings the user's own bills back |
+| `cost.db` (Room) | every bill, typed in or synced, one row per cost and month | `LedgerRepository` | no | user data, only an export brings the user's own bills back |
 | `provider_sync.json` | last sync's time, contracts and unbilled period; per-install ID | `SyncStore` | no | the next sync makes it again |
-| `session` (Preferences) | water login, password, token | `SessionStore` | yes | log in again |
-| `electricity_data.enc` | TEPCO token and email, no password | `TepcoSettingsStore` | yes | log in again |
+| `session` (Preferences) | water login, password, token | `WaterAccountStore` | yes | log in again |
+| `electricity_data.enc` | TEPCO token and email, no password | `TepcoAccountStore` | yes | log in again |
 | `gas_data.enc` | gas login, password, session cookies | `GasAccountStore` | yes | log in again |
 
 Two things to know before changing any of this:
 
 - **The tree and the bills are apart.** Bills name their cost by id, with no foreign key and no shared
-  transaction. Every change goes through `LedgerStore`, which holds one lock and writes the tree first.
-  `LedgerStore.startUp()` runs at every app start: it deletes bills that fit no cost (left by a change
+  transaction. Every change goes through `LedgerRepository`, which holds one lock and writes the tree first.
+  `LedgerRepository.startUp()` runs at every app start: it deletes bills that fit no cost (left by a change
   that stopped halfway) and adds the months recurring bills have reached.
 - **A lost tree does not cost the user their bills.** If `settings.json` cannot be read, it is copied to
   `settings.json.damaged-<time>` and a default tree takes its place. The bills of the lost tree stay in
@@ -71,7 +71,7 @@ another contract. There is no background work, and opening the app reads only wh
    history outgrows what the service still offers. If the contract is not the saved one, the old
    months are replaced instead: two contracts or accounts are never mixed.
 5. The screens follow by themselves: they collect `Flow`s over the files and the database. The home
-   tab's totals (`LedgerStore.monthTotals`) are computed from them, never stored.
+   tab's totals (`LedgerRepository.monthTotals`) are computed from them, never stored.
 
 If any step fails, the saved data stays as it was and the error is shown as a dialog. (Choosing another
 contract or account deletes the previous one's data first, so then there is nothing to keep.)

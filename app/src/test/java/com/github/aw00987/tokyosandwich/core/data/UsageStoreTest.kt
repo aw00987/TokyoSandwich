@@ -1,8 +1,10 @@
 package com.github.aw00987.tokyosandwich.core.data
 
 import com.github.aw00987.tokyosandwich.core.data.ledger.FakeLedgerDao
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
+import java.io.File
+import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -11,8 +13,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.YearMonth
 
 /** Which saved months a sync keeps. Uses real settings files and the bill table in memory. */
 class UsageStoreTest {
@@ -25,7 +25,7 @@ class UsageStoreTest {
     fun open() = runBlocking {
         val settings = SettingsStore { File(folder.root, "settings.json") }
         val sync = SyncStore { File(folder.root, "sync.json") }
-        val ledger = LedgerStore(FakeLedgerDao(), settings)
+        val ledger = LedgerRepository(FakeLedgerDao(), settings)
         ledger.startUp()
         stores = ProviderKind.entries.associateWith { UsageStore(settings, sync, ledger, it) }
     }

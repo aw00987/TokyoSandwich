@@ -6,12 +6,12 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
-import kotlinx.coroutines.flow.Flow
 import java.time.YearMonth
+import kotlinx.coroutines.flow.Flow
 
 /**
  * The bill table. It knows nothing of the cost tree (which is in the settings): the rules are checked by
- * [LedgerStore], which calls these.
+ * [LedgerRepository], which calls these.
  */
 @Dao
 abstract class LedgerDao {

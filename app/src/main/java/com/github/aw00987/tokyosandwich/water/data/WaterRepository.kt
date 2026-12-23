@@ -6,6 +6,7 @@ import com.github.aw00987.tokyosandwich.core.data.SyncError
 import com.github.aw00987.tokyosandwich.core.data.UsageData
 import com.github.aw00987.tokyosandwich.core.data.UsageStore
 import com.github.aw00987.tokyosandwich.core.isJwtExpired
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -18,17 +19,16 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The Tokyo Waterworks account and its data. The login ID and password are saved (encrypted, [SessionStore]), and a
+ * The Tokyo Waterworks account and its data. The login ID and password are saved (encrypted, [WaterAccountStore]), and a
  * sync logs in by itself when the JWT is missing or expired.
  *
  * A sync fetches the contract's whole billing history and turns it into calendar-month records ([waterRecords]).
  */
 class WaterRepository(
     private val api: WaterApi,
-    private val session: SessionStore,
+    private val account: WaterAccountStore,
     store: UsageStore,
     private val texts: Texts,
     scope: CoroutineScope,
@@ -37,7 +37,7 @@ class WaterRepository(
     private val loginMutex = Mutex()
 
     /** The configured login ID, or null when no credentials are saved. */
-    val loginId: Flow<String?> = session.loginId
+    val loginId: Flow<String?> = account.loginId
 
     override val connected: Flow<Boolean> = loginId.map { it != null }
 
@@ -47,15 +47,15 @@ class WaterRepository(
      */
     fun login(loginId: String, password: String?): Job = replaceJob {
         sync {
-            val pass = password ?: session.credentials()?.password ?: throw NoCredentialsException()
-            if (session.saveCredentials(Credentials(loginId.trim(), pass))) forgetAccount()
+            val pass = password ?: account.credentials()?.password ?: throw NoCredentialsException()
+            if (account.saveCredentials(Credentials(loginId.trim(), pass))) forgetAccount()
         }
     }
 
     /** Deletes the credentials, the session and all saved data, cancelling a running sync. */
     override fun logout(): Job = replaceJob {
         finish()
-        session.clearCredentials()
+        account.clearCredentials()
         forgetAccount()
     }
 
@@ -137,7 +137,7 @@ class WaterRepository(
         } catch (_: SessionExpiredException) {
             api.get(path, validToken(forceLogin = true), query)
         }
-        envelope.token?.takeIf { it.isNotBlank() }?.let { session.saveToken(it) }
+        envelope.token?.takeIf { it.isNotBlank() }?.let { account.saveToken(it) }
         return WaterApi.json.decodeFromJsonElement(envelope.data)
     }
 
@@ -147,12 +147,12 @@ class WaterRepository(
      */
     private suspend fun validToken(forceLogin: Boolean = false): String = loginMutex.withLock {
         if (!forceLogin) {
-            session.token()?.takeUnless { isJwtExpired(it, clock() / 1000) }
+            account.token()?.takeUnless { isJwtExpired(it, clock() / 1000) }
                 ?.let { return it }
         }
-        session.clearToken()
-        val credentials = session.credentials() ?: throw NoCredentialsException()
-        api.login(credentials.loginId, credentials.password).also { session.saveToken(it) }
+        account.clearToken()
+        val credentials = account.credentials() ?: throw NoCredentialsException()
+        api.login(credentials.loginId, credentials.password).also { account.saveToken(it) }
     }
 
     private companion object {

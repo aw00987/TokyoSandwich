@@ -4,19 +4,19 @@ import com.github.aw00987.tokyosandwich.core.data.BackupService
 import com.github.aw00987.tokyosandwich.core.data.MonthlyRecord
 import com.github.aw00987.tokyosandwich.core.data.SettingsStore
 import com.github.aw00987.tokyosandwich.core.data.SyncStore
+import java.io.File
+import java.time.YearMonth
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.YearMonth
 
 /** The totals the home tab shows follow every kind of change while they are being watched. */
 class MonthTotalsFlowTest {
@@ -28,7 +28,7 @@ class MonthTotalsFlowTest {
     @Test
     fun totalsFollowEveryChange() = runBlocking {
         val settings = SettingsStore { File(folder.root, "settings.json") }
-        val ledger = LedgerStore(FakeLedgerDao(), settings, currentMonth = { month })
+        val ledger = LedgerRepository(FakeLedgerDao(), settings, currentMonth = { month })
         ledger.startUp()
         val backup = BackupService(ledger, SyncStore { File(folder.root, "sync.json") })
 

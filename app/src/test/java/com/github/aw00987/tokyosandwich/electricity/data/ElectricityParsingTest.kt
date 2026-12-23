@@ -5,13 +5,13 @@ import com.github.aw00987.tokyosandwich.core.FakeTexts
 import com.github.aw00987.tokyosandwich.core.data.PeriodSoFar
 import com.github.aw00987.tokyosandwich.core.data.decodeStored
 import com.github.aw00987.tokyosandwich.core.data.encodeStored
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 /** Response shapes from poc/api/东京电力api.md, with placeholder values. */
 class ElectricityParsingTest {
@@ -163,19 +163,19 @@ class ElectricityParsingTest {
     fun settingsFileIgnoresUnknownFields() {
         val json = """{"email":"user@example.com","later":true}"""
         assertEquals(
-            TepcoSettings(email = "user@example.com"),
-            decodeStored(TepcoSettings.serializer(), json.encodeToByteArray()),
+            TepcoAccount(email = "user@example.com"),
+            decodeStored(TepcoAccount.serializer(), json.encodeToByteArray()),
         )
         assertEquals(
-            TepcoSettings(),
-            decodeStored(TepcoSettings.serializer(), "{}".encodeToByteArray())
+            TepcoAccount(),
+            decodeStored(TepcoAccount.serializer(), "{}".encodeToByteArray())
         )
-        assertNull(TepcoSettings().token)
+        assertNull(TepcoAccount().token)
     }
 
     @Test
     fun savedLoginRoundTrips() {
-        val saved = TepcoSettings(
+        val saved = TepcoAccount(
             accessToken = "token-placeholder",
             tokenExpiresAt = 1_800_000_000_000,
             email = "user@example.com",
@@ -183,8 +183,8 @@ class ElectricityParsingTest {
         assertEquals(
             saved,
             decodeStored(
-                TepcoSettings.serializer(),
-                encodeStored(TepcoSettings.serializer(), saved)
+                TepcoAccount.serializer(),
+                encodeStored(TepcoAccount.serializer(), saved)
             ),
         )
         assertEquals(TepcoToken("token-placeholder", 1_800_000_000_000), saved.token)

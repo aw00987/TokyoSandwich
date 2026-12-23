@@ -6,12 +6,13 @@ import com.github.aw00987.tokyosandwich.core.data.ledger.BillExt
 import com.github.aw00987.tokyosandwich.core.data.ledger.BillOrigin
 import com.github.aw00987.tokyosandwich.core.data.ledger.BuiltInNames
 import com.github.aw00987.tokyosandwich.core.data.ledger.ItemKind
-import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerStore
+import com.github.aw00987.tokyosandwich.core.data.ledger.LedgerRepository
 import com.github.aw00987.tokyosandwich.core.data.ledger.ProviderKind
 import com.github.aw00987.tokyosandwich.core.data.ledger.acceptsBills
 import com.github.aw00987.tokyosandwich.core.data.ledger.hasNameClash
 import com.github.aw00987.tokyosandwich.core.data.ledger.orphanBills
 import com.github.aw00987.tokyosandwich.core.data.ledger.subtreeIds
+import java.time.YearMonth
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -22,7 +23,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import java.time.YearMonth
 
 // An export of the user's data: the settings file ([AppSettings]: the cost tree, its recurring bills and the settings)
 // with two keys added, its format version and the user's bills. Not in it: the providers' bills and synced data
@@ -167,7 +167,7 @@ fun validateBackup(backup: Backup, names: BuiltInNames = BuiltInNames.None): Bac
 
 /** Exports and imports the user's data. */
 class BackupService(
-    private val ledger: LedgerStore,
+    private val ledger: LedgerRepository,
     private val sync: SyncStore,
     private val names: BuiltInNames = BuiltInNames.None,
 ) {

@@ -3,6 +3,7 @@ package com.github.aw00987.tokyosandwich.core.data.ledger
 import com.github.aw00987.tokyosandwich.core.data.AppSettings
 import com.github.aw00987.tokyosandwich.core.data.MonthlyRecord
 import com.github.aw00987.tokyosandwich.core.data.SettingsStore
+import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.YearMonth
 
 /**
  * The persistence API of the ledger: the cost tree and its recurring bills ([CostTree], in the [settings]) and every
@@ -24,7 +24,7 @@ import java.time.YearMonth
  * halfway leaves (bills that no longer fit the tree, months a recurring bill has not added yet) is put right by
  * [startUp].
  */
-class LedgerStore(
+class LedgerRepository(
     private val dao: LedgerDao,
     private val settings: SettingsStore,
     /** The names of the built-in items in every language, for the rule that names of one level do not clash. */
