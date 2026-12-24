@@ -75,12 +75,19 @@ class WeatherViewModel(
         appScope.launch { repository.refresh() }
     }
 
+    /** Fetches the place's current weather too: the settings page and the widget need no forecast. */
     fun select(id: Long) {
-        appScope.launch { repository.select(id) }
+        appScope.launch {
+            repository.select(id)
+            repository.refreshCurrent(RECENT_MS)
+        }
     }
 
     fun remove(id: Long) {
-        appScope.launch { repository.removePlace(id) }
+        appScope.launch {
+            repository.removePlace(id)
+            repository.refreshCurrent(RECENT_MS)
+        }
     }
 
     fun add(name: String, place: FoundPlace) {

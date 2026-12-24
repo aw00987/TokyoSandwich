@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.github.aw00987.tokyosandwich.R
 import com.github.aw00987.tokyosandwich.calendar.data.JapaneseHolidays
 import com.github.aw00987.tokyosandwich.calendar.data.UpcomingHoliday
+import com.github.aw00987.tokyosandwich.core.ui.clockFormat
 import com.github.aw00987.tokyosandwich.ui.theme.TokyoSandwichTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -56,7 +57,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 private const val FIRST_HOLIDAYS = 4
@@ -117,7 +117,7 @@ private fun CalendarContent(now: LocalDateTime, onBack: () -> Unit) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
-                    now.format(DateTimeFormatter.ofPattern("H:mm")),
+                    now.format(clockFormat()),
                     style = MaterialTheme.typography.displayLarge,
                     modifier = Modifier.alignByBaseline(),
                 )
