@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.aw00987.tokyosandwich.R
+import com.github.aw00987.tokyosandwich.core.ui.clockFormat
 import com.github.aw00987.tokyosandwich.ui.theme.TokyoSandwichTheme
 import com.github.aw00987.tokyosandwich.weather.data.CurrentWeather
 import com.github.aw00987.tokyosandwich.weather.data.DayWeather
@@ -49,7 +50,6 @@ import com.github.aw00987.tokyosandwich.weather.data.WeatherIcon
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 /**
@@ -150,7 +150,7 @@ private fun PlaceLine(place: Place, state: WeatherUiState, onRefresh: () -> Unit
             Text(
                 stringResource(
                     R.string.weather_updated,
-                    time.format(DateTimeFormatter.ofPattern("H:mm")),
+                    time.format(clockFormat()),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
