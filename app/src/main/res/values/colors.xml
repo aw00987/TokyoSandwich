@@ -11,5 +11,5 @@
     <!-- The home screen widget has no background: light on the wallpaper, with a shadow, in every theme. -->
     <color name="widget_text">#FFFFFF</color>
     <color name="widget_holiday">#FF9E94</color>
-    <color name="widget_shadow">#CC000000</color>
+    <color name="widget_shadow">#FF000000</color>
 </resources>
