@@ -89,6 +89,8 @@ updates itself. `WidgetUpdates` does the rest: a periodic job (`WeatherJobServic
 while a widget is placed) fetches the current weather of the selected place, and an alarm that does not
 wake the device redraws the widget at midnight and when the weather is an hour old, after which it is no
 longer shown. `WeatherRepository` redraws the widget after every change of the places or the weather.
+The widget has no background and no light or dark variant: its text and its picture (`widgetIcon`) are light
+with a shadow, to be readable on any wallpaper.
 
 The widget opens `MainActivity` with an action of its own; `AppRoot` then shows the calendar or the
 forecast over the tabs. The forecast (two more requests) is fetched only for that page.

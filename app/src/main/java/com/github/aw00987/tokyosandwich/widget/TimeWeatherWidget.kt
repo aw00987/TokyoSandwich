@@ -24,7 +24,8 @@ import java.time.LocalDate
  * The home screen widget, two columns by one row: time and date on the left (they open the calendar), the selected
  * place's weather on the right (it opens the forecast). The clock and the date are `TextClock`s, which the home screen
  * keeps right by itself, in the system's language. On a Japanese holiday its name takes the weekday's place, in red.
- * What else changes is redrawn by [WidgetUpdates].
+ * There is no background: everything is light with a shadow, to be readable on any wallpaper. What else changes is
+ * redrawn by [WidgetUpdates].
  */
 class TimeWeatherWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -88,8 +89,11 @@ class TimeWeatherWidget : AppWidgetProvider() {
             val place = config.selected
             val current = weather?.current
             when {
-                place == null -> setImageViewResource(R.id.widget_icon, R.drawable.ic_weather_partly)
-                current != null -> setImageViewResource(R.id.widget_icon, current.icon.drawable)
+                place == null ->
+                    setImageViewBitmap(R.id.widget_icon, widgetIcon(context, R.drawable.ic_weather_partly))
+
+                current != null ->
+                    setImageViewBitmap(R.id.widget_icon, widgetIcon(context, current.icon.drawable))
             }
             setViewVisibility(
                 R.id.widget_icon,
