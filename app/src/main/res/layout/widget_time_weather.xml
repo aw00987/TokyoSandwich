@@ -38,7 +38,7 @@
             android:maxLines="1"
             android:shadowColor="@color/widget_shadow"
             android:shadowDy="1"
-            android:shadowRadius="6"
+            android:shadowRadius="5"
             android:textColor="@color/widget_text" />
 
         <TextClock
@@ -49,6 +49,7 @@
             android:autoSizeMinTextSize="9sp"
             android:autoSizeStepGranularity="0.5sp"
             android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-medium"
             android:format12Hour="M/d EEE"
             android:format24Hour="M/d EEE"
             android:gravity="center_vertical|start"
@@ -56,7 +57,7 @@
             android:maxLines="1"
             android:shadowColor="@color/widget_shadow"
             android:shadowDy="1"
-            android:shadowRadius="6"
+            android:shadowRadius="5"
             android:textColor="@color/widget_text" />
 
         <TextView
@@ -73,7 +74,7 @@
             android:maxLines="1"
             android:shadowColor="@color/widget_shadow"
             android:shadowDy="1"
-            android:shadowRadius="6"
+            android:shadowRadius="5"
             android:textColor="@color/widget_holiday"
             android:textStyle="bold"
             android:visibility="gone" />
@@ -116,7 +117,7 @@
                 android:maxLines="1"
                 android:shadowColor="@color/widget_shadow"
                 android:shadowDy="1"
-                android:shadowRadius="6"
+                android:shadowRadius="5"
                 android:textColor="@color/widget_text"
                 android:textSize="18sp" />
         </LinearLayout>
@@ -126,11 +127,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxWidth="64dp"
             android:maxLines="1"
             android:shadowColor="@color/widget_shadow"
             android:shadowDy="1"
-            android:shadowRadius="6"
+            android:shadowRadius="5"
             android:textColor="@color/widget_text"
             android:textSize="13sp" />
     </LinearLayout>
