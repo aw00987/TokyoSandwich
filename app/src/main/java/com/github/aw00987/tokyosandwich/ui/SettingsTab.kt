@@ -19,6 +19,9 @@ import com.github.aw00987.tokyosandwich.gas.ui.GasViewModel
 import com.github.aw00987.tokyosandwich.gas.ui.TokyoGasSettingsScreen
 import com.github.aw00987.tokyosandwich.water.ui.TokyoWaterSettingsScreen
 import com.github.aw00987.tokyosandwich.water.ui.WaterViewModel
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherPage
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherPages
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherViewModel
 
 /**
  * The settings tab: its first level ([SettingsScreen]) or the provider's page that is open ([page]). [onLoggedIn] is
@@ -34,6 +37,7 @@ fun SettingsTab(
     electricity: ElectricityViewModel,
     gas: GasViewModel,
     backup: BackupViewModel,
+    weather: WeatherViewModel,
     snackbar: SnackbarHostState,
 ) {
     val toRoot = { onOpenPage(SettingsPage.Root) }
@@ -62,6 +66,7 @@ fun SettingsTab(
                         )
                     }
                 },
+                onOpenWeather = { onOpenPage(SettingsPage.Weather) },
                 backupRunning = backupRunning,
                 snackbar = snackbar,
                 onExport = backup::export,
@@ -91,6 +96,9 @@ fun SettingsTab(
         )
 
         SettingsPage.TokyoGas -> GasPage(gas, onBack = toRoot, onLoggedIn)
+
+        // Handles back itself, like the login page.
+        SettingsPage.Weather -> WeatherPages(weather, WeatherPage.Settings, onBack = toRoot)
     }
 }
 

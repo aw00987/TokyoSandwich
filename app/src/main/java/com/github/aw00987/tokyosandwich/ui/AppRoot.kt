@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.aw00987.tokyosandwich.R
+import com.github.aw00987.tokyosandwich.calendar.ui.CalendarScreen
 import com.github.aw00987.tokyosandwich.core.data.homeCardOf
 import com.github.aw00987.tokyosandwich.core.ui.ProviderHomeSection
 import com.github.aw00987.tokyosandwich.cost.ui.CostScreen
@@ -31,6 +32,9 @@ import com.github.aw00987.tokyosandwich.gas.ui.GasViewModel
 import com.github.aw00987.tokyosandwich.home.ui.HomeScreen
 import com.github.aw00987.tokyosandwich.home.ui.HomeViewModel
 import com.github.aw00987.tokyosandwich.water.ui.WaterViewModel
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherPage
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherPages
+import com.github.aw00987.tokyosandwich.weather.ui.WeatherViewModel
 
 private enum class Tab(
     @StringRes val label: Int,
@@ -42,10 +46,15 @@ private enum class Tab(
     Settings(R.string.tab_settings, R.drawable.ic_settings, R.drawable.ic_settings_filled),
 }
 
+/** The pages the home screen widget opens: its time side the calendar, its weather side the forecast. */
+enum class WidgetPage { Calendar, Weather }
+
 /**
  * Root composable: bottom navigation between the cost tab (the cost tree), the home tab (the cards the user put
  * there, `home/ui/HomeScreen`) and the settings tab ([SettingsTab]), and the dialogs of failed syncs, which can come up
  * on any tab ([SyncErrors]). What a tab shows of the providers comes from their [ProviderEntries].
+ *
+ * A [widgetPage] takes the place of all that until the user goes back ([onLeaveWidgetPage]).
  */
 @Composable
 fun AppRoot(
@@ -55,6 +64,10 @@ fun AppRoot(
     cost: CostViewModel,
     home: HomeViewModel,
     backup: BackupViewModel,
+    weather: WeatherViewModel,
+    widgetPage: WidgetPage?,
+    onShowTabs: () -> Unit,
+    onLeaveWidgetPage: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var settingsPage by rememberSaveable { mutableStateOf(SettingsPage.Root) }
@@ -67,8 +80,17 @@ fun AppRoot(
         onOpenSettings = { page ->
             settingsPage = page
             tab = Tab.Settings
+            onShowTabs()
         },
     )
+
+    when (widgetPage) {
+        WidgetPage.Calendar -> return CalendarScreen(onBack = onLeaveWidgetPage)
+        WidgetPage.Weather ->
+            return WeatherPages(weather, WeatherPage.Forecast, onBack = onLeaveWidgetPage)
+
+        null -> Unit
+    }
 
     Scaffold(
         // Each tab draws its own top app bar, so only the bottom bar's space is reserved here.
@@ -128,6 +150,7 @@ fun AppRoot(
                     electricity = electricity,
                     gas = gas,
                     backup = backup,
+                    weather = weather,
                     snackbar = settingsSnackbar,
                 )
             }

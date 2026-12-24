@@ -50,12 +50,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** Sub-pages of the Settings tab. Further providers get their own entries later. */
-enum class SettingsPage { Root, TokyoWater, Tepco, TepcoLogin, TokyoGas }
+enum class SettingsPage { Root, TokyoWater, Tepco, TepcoLogin, TokyoGas, Weather }
 
 /**
  * First level of the Settings tab: one row per utility provider ([providers], each a
  * [com.github.aw00987.tokyosandwich.core.ui.ProviderSettingsItem]: its account, when its data was fetched and its
- * refresh button), then "语言" (the app's language, see [AppLanguage]), then "外观" (system, light or dark, see
+ * refresh button), then "桌面小组件" (the widget's places and API key), then "语言" (the app's language, see [AppLanguage]), then "外观" (system, light or dark, see
  * [AppTheme]), then "数据": export the user's data to a file, or import one (after a confirmation, since it replaces
  * everything).
  */
@@ -63,6 +63,7 @@ enum class SettingsPage { Root, TokyoWater, Tepco, TepcoLogin, TokyoGas }
 @Composable
 fun SettingsScreen(
     providers: @Composable () -> Unit,
+    onOpenWeather: () -> Unit = {},
     backupRunning: Boolean = false,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     onExport: (Uri) -> Unit = {},
@@ -121,6 +122,14 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             providers()
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.settings_widget))
+            ActionItem(
+                R.drawable.ic_weather_settings,
+                stringResource(R.string.weather_title),
+                enabled = true,
+                onClick = onOpenWeather,
+            )
             HorizontalDivider()
             SectionTitle(stringResource(R.string.settings_language))
             LanguageItem()

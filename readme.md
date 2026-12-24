@@ -22,14 +22,19 @@ one place. No server, no cloud account: everything stays on your phone.
 - **Home board**: pick a month and arrange cards for utilities, single costs, or ring charts of a
   cost set. Drag to reorder.
 - **Backup**: export / import your own data as a JSON file.
+- **Home screen widget** (2 × 1): time, date, Japanese holidays and the weather of a place you choose
+  (home, office...). The left side opens a calendar with the coming holidays, the right side the
+  hourly and 7-day forecast. Weather needs your own Google Weather API key.
 - English, 中文 and 日本語; light and dark theme.
 
 ### Principles
 
 - No project server. Data comes only from the official services and from you.
 - Credentials are encrypted with Android Keystore and sent only to the official service.
-- Read-only access to your own data. Syncs only when you ask (login or the refresh button), never in
-  the background.
+- Read-only access to your own data. Bills sync only when you ask (login or the refresh button), never
+  in the background. Only the weather updates by itself, while the widget is on the home screen.
+- Your places are stored encrypted. Their coordinates go to Google for the weather, and an address you
+  search for goes to the device's geocoder.
 
 ### Build
 
@@ -66,13 +71,15 @@ and PRs are welcome too.
 - **费用树**：像文件夹一样整理开销，手动记账（单月、多段月份、每月固定）。水电气账单自动出现在树里。
 - **主页看板**：选一个月份，自由摆放水电气、单项费用或费用集环形图的卡片，拖动排序。
 - **备份**：把自己的数据导出 / 导入为 JSON 文件。
+- **桌面小组件**（1 行 2 列）：时间、日期、日本祝日，以及所选地点（家、公司等）的天气。点左边打开日历和即将到来的祝日，点右边打开逐小时和 7 天预报。天气需要自己的 Google Weather API key。
 - 支持中文、日文、英文，浅色和深色主题。
 
 ### 原则
 
 - 没有项目服务器，数据只来自官方服务和你自己的输入。
 - 账号密码用 Android Keystore 加密，只发送给对应的官方服务。
-- 只读取你自己的数据；只在你要求时同步（登录或点刷新），没有后台任务。
+- 只读取你自己的数据；账单只在你要求时同步（登录或点刷新），不在后台同步。只有天气会在桌面放了小组件时自动更新。
+- 你的地点加密保存。坐标会发给 Google 以获取天气，搜索的地址会发给系统自带的地理编码服务。
 
 ### 构建
 
@@ -107,13 +114,15 @@ star，以及 fork、issue、pr 等。
 - **費用ツリー**：フォルダのように生活費を整理し、手入力で記録（単月・複数期間・毎月固定）。光熱費は自動でツリーに入ります。
 - **ホーム**：月を選び、光熱費・各費用・費用グループのドーナツグラフのカードを自由に並べられます。
 - **バックアップ**：自分のデータを JSON ファイルでエクスポート / インポート。
+- **ホーム画面ウィジェット**（1 行 2 列）：時刻、日付、祝日と、選んだ場所（自宅、会社など）の天気。左側はカレンダーと今後の祝日、右側は 1 時間ごとと 7 日間の予報を開きます。天気には自分の Google Weather API キーが必要です。
 - 日本語・中国語・英語、ライト / ダークテーマに対応。
 
 ### 方針
 
 - プロジェクトのサーバーはありません。データは公式サービスと自分の入力からのみ。
 - 認証情報は Android Keystore で暗号化し、公式サービスにのみ送信します。
-- 自分のデータの読み取りのみ。同期はログインか更新ボタンを押したときだけで、バックグラウンド処理はありません。
+- 自分のデータの読み取りのみ。請求の同期はログインか更新ボタンを押したときだけです。天気だけは、ウィジェットを置いている間、自動で更新します。
+- 場所は暗号化して保存します。天気の取得のため座標を Google に、検索した住所を端末のジオコーダーに送信します。
 
 ### ビルド
 

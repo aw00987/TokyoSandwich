@@ -20,6 +20,10 @@ import com.github.aw00987.tokyosandwich.gas.data.TokyoGasWebLogin
 import com.github.aw00987.tokyosandwich.water.data.WaterAccountStore
 import com.github.aw00987.tokyosandwich.water.data.WaterApi
 import com.github.aw00987.tokyosandwich.water.data.WaterRepository
+import com.github.aw00987.tokyosandwich.weather.data.GoogleWeatherApi
+import com.github.aw00987.tokyosandwich.weather.data.WeatherRepository
+import com.github.aw00987.tokyosandwich.weather.data.WeatherStore
+import com.github.aw00987.tokyosandwich.widget.WidgetUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -81,6 +85,18 @@ class TokyoSandwichApp : Application() {
             TokyoGasWebLogin(this),
             texts,
             appScope,
+        )
+    }
+
+    /** The places whose weather the user wants, and that weather; a change redraws the home screen widget. */
+    val weatherRepository by lazy {
+        val store = WeatherStore(this)
+        WeatherRepository(
+            GoogleWeatherApi(),
+            store.config,
+            store.cache,
+            language = { resources.configuration.locales[0].language },
+            onChanged = { WidgetUpdates.redraw(this) },
         )
     }
 
