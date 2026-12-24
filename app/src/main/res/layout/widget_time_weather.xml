@@ -17,7 +17,7 @@
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingStart="14dp">
+        android:paddingStart="12dp">
 
         <TextClock
             android:id="@+id/widget_time"
@@ -36,22 +36,32 @@
 
         <TextClock
             android:id="@+id/widget_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
             android:format12Hour="M/d EEE"
             android:format24Hour="M/d EEE"
+            android:gravity="center_vertical|start"
+            android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/widget_text"
-            android:textSize="13sp" />
+            android:textColor="@color/widget_text" />
 
         <TextView
             android:id="@+id/widget_holiday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/holiday_red"
-            android:textSize="13sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
@@ -64,8 +74,8 @@
         android:gravity="center"
         android:minWidth="56dp"
         android:orientation="vertical"
-        android:paddingStart="4dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="2dp"
+        android:paddingEnd="10dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -75,8 +85,8 @@
 
             <ImageView
                 android:id="@+id/widget_icon"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_weather_cloudy" />
 
@@ -88,7 +98,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:textColor="@color/widget_text"
-                android:textSize="20sp" />
+                android:textSize="18sp" />
         </LinearLayout>
 
         <TextView
