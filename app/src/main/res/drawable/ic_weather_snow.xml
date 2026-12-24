@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/weather_cloud"
+        android:pathData="M7,15a4,4 0 0 1,-0.4 -8A5.5,5.5 0 0 1,17 6a4.5,4.5 0 0 1,0.5 9z" />
+    <path
+        android:fillColor="@color/weather_snow"
+        android:pathData="M6.3,18.5a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0zM10.8,20.5a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0zM15.3,18.5a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0z" />
+</vector>

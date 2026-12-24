@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The weather pictures and the home screen widget, which follows the wallpaper's colours. -->
+<resources>
+    <color name="weather_sun">#F0901E</color>
+    <color name="weather_moon">#6D6FB5</color>
+    <color name="weather_cloud">#93A4C4</color>
+    <color name="weather_rain">#0B57A8</color>
+    <color name="weather_snow">#6FA8DC</color>
+    <color name="holiday_red">#C5221F</color>
+    <color name="widget_background">@android:color/system_neutral1_10</color>
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_accent">@android:color/system_accent1_600</color>
+</resources>

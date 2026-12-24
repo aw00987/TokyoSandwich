@@ -16,6 +16,9 @@ There is one Gradle module, `app/`. Everything is under `com.github.aw00987.toky
 | `core/ui/` | what the providers' screens share: view model, home card, charts, settings parts, error dialog |
 | `water/`, `electricity/`, `gas/` | one provider each: `data/` (API client, login, processing, repository) and `ui/` (texts and colours, view model, settings page) |
 | `cost/ui/` | the cost tab: the tree as a file manager, bills, recurring bills |
+| `weather/` | `data/` (Google Weather API, places, the last weather) and `ui/` (forecast page, weather settings) |
+| `calendar/` | Japan's public holidays, worked out from the law, and the calendar page |
+| `widget/` | the home screen widget and what keeps it up to date |
 | `home/ui/` | the home tab: the month picker and the cards |
 | `ui/` | the app shell: tabs, settings, error dialogs, theme |
 
@@ -41,6 +44,8 @@ Everything is in the app's private storage and excluded from system backups. The
 | `session` (Preferences) | water login, password, token | `WaterAccountStore` | yes | log in again |
 | `electricity_data.enc` | TEPCO token and email, no password | `TepcoAccountStore` | yes | log in again |
 | `gas_data.enc` | gas login, password, session cookies | `GasAccountStore` | yes | log in again |
+| `weather.enc` | Google API key, places (name, address, coordinates), the selected one | `WeatherStore` | yes | enter them again |
+| `weather_cache.json` | last weather of each place | `WeatherStore` | no | the next refresh makes it again |
 
 Two things to know before changing any of this:
 
@@ -56,7 +61,8 @@ Two things to know before changing any of this:
 ## A sync
 
 A sync starts only when the user logs in, taps a provider's refresh button in the settings or picks
-another contract. There is no background work, and opening the app reads only what is saved.
+another contract. Bills are never synced in the background, and opening the
+app reads only what is saved.
 
 1. The view model calls the provider's repository. `ProviderRepository` runs the sync in the app-wide
    scope, so leaving the screen does not stop it, and never runs two of one provider at once.
@@ -75,6 +81,17 @@ another contract. There is no background work, and opening the app reads only wh
 
 If any step fails, the saved data stays as it was and the error is shown as a dialog. (Choosing another
 contract or account deletes the previous one's data first, so then there is nothing to keep.)
+
+## The home screen widget
+
+`TimeWeatherWidget` is a plain `RemoteViews` widget. Time and date are `TextClock`s that the home screen
+updates itself. `WidgetUpdates` does the rest: a periodic job (`WeatherJobService`, every half hour, only
+while a widget is placed) fetches the current weather of the selected place, and an alarm that does not
+wake the device redraws the widget at midnight and when the weather is an hour old, after which it is no
+longer shown. `WeatherRepository` redraws the widget after every change of the places or the weather.
+
+The widget opens `MainActivity` with an action of its own; `AppRoot` then shows the calendar or the
+forecast over the tabs. The forecast (two more requests) is fetched only for that page.
 
 ## Adding a provider
 
